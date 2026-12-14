@@ -1,0 +1,76 @@
+# BOX TO BOX – Functional Specification v1.0
+
+Football Coaching & Training Platform. Architecture: `docs/BLUEPRINT.md` · Data: `docs/DATABASE.md`.
+UI language: Serbian (Latin script); English prepared, not shipped in MVP.
+
+## 1. Scope
+**MVP:** Dashboard · Legend Builder · Tactical Board (Simple/Advanced) · Exercise Library · Training Planner · Animation (step-based) · Export PNG/PDF + print · PWA (install, offline read).
+**Not in MVP:** AI notebook scanning and any AI integration · GIF/video export · share links · multi-user, clubs, collaboration, payments, marketplace · offline editing/sync · path-following animation · English UI · trash/restore UI for soft-deleted items.
+
+## 2. General
+- Works on Windows desktop browsers, Android phones/tablets (Chrome), iPhone/iPad (Safari); installable, but usable without installing.
+- Light/dark theme (system default, switchable). Touch, mouse and keyboard.
+- Single user: email + password login; no public registration.
+- All lists show loading, empty and error states. Destructive actions ask for confirmation.
+- Navigation: desktop sidebar (Početna, Treninzi, Vežbe, Taktička tabla, Legende, Podešavanja); mobile bottom bar (Početna, Treninzi, Vežbe, Tabla, Više).
+
+## 3. Dashboard
+- Sections: recent training sessions, recently created exercises, recently edited boards (5 each, thumbnails where available).
+- Quick actions: Novi trening, Nova vežba, Otvori taktičku tablu, Biblioteka vežbi, Upravljaj legendama.
+- Empty state for first use explains the three first steps (legend → exercise → training).
+
+## 4. Legend Builder
+- **Legends:** list, create, rename/edit, duplicate (deep copy with new ids), delete (soft, not the last one), set default.
+- **Categories:** 9 initial (Igrači, Protivnici, Golmani, Oprema, Lopta, Kretanje, Dodavanje, Taktičke zone, Ostalo) + custom; rename, reorder, delete when empty.
+- **Symbols:** create, edit, duplicate, delete (usage warning + confirmation), reorder (drag, touch), search by name/description, filter by category, active/inactive toggle.
+- **Symbol fields:** name, shape (circle, square, triangle, X, line, arrow, text, custom SVG), fill/stroke colour, line style and width (line/arrow), label, number, default size, category, description, active.
+- **Custom SVG:** upload/paste; sanitized; rejected with a clear message if unsafe or > 20 KB.
+- **Preview:** live preview in the editor on a pitch-coloured tile, at board scale, in both themes.
+- **JSON import/export:** export one legend (categories + symbols, format `box-to-box.legend`, version 1). Import validates fully, creates a **new** legend with new ids (never overwrites), reports errors per item.
+
+## 5. Tactical Board
+- **Pitch:** full, half, one-third, penalty area, blank (custom size); horizontal/vertical; switchable at any time (elements keep metre coordinates).
+- **Legend:** board uses one legend profile, selectable; palette shows its active symbols by category.
+- **Elements:** all legend symbols (players, GKs, opponents, opponent GKs, ball, cones, markers, goals, mannequins, ladders, hurdles, custom); drawing tools: straight arrow, dashed arrow, curved arrow, passing line, movement path (freehand), zone (rect/ellipse/polygon), text, numbered step.
+- **Interaction:** place (tap or drag from palette), move, rotate, resize, duplicate, delete, lock, multi-select (marquee / long-press), group/ungroup, bring forward/back, undo/redo, zoom (buttons, wheel, pinch), pan, fit to screen. Properties panel: colour, label, number, line style, arrowheads.
+- **Simple mode:** symbols of Igrači/Protivnici/Golmani/Lopta/Oprema, straight + dashed arrow, text; move/rotate/delete/undo. **Advanced mode:** everything.
+- **Save:** autosave after 1.5 s of inactivity and on leave; title editable; thumbnail generated; reopen restores exactly. "Ažuriraj prema legendi" refreshes symbol appearance from the current legend (with undo).
+
+## 6. Exercise Library
+- **Fields:** title, category, age group, players min–max, duration, area dimensions, equipment (chips), objective, organization, instructions, coaching points, variations, progressions, notes, tags, board (embedded editor), legend (via board), image attachments (JPEG/PNG/WebP, ≤ 10 MB, multiple).
+- **Actions:** create (board created automatically), edit, duplicate (copies board and attachments references), delete (soft, confirmation; sessions unaffected).
+- **Find:** text search (title, tags; diacritics-insensitive), filters: category, age group, player count, duration range, equipment; sort: recently edited, name, duration.
+- **Editor layout:** desktop – board left, form right; mobile – tabs (Tabla / Opis / Organizacija / Prilozi).
+
+## 7. Training Planner
+- **Session fields:** title, date, age group, player count, objective, notes, ordered exercises; total duration shown live.
+- **Add exercise:** pick from library (search + filters) → snapshot is copied into the session; or create new directly in the session (saved to library and added as snapshot).
+- **Per item:** reorder (drag, touch), duration, session notes, open details (board, description, organization, coaching points, equipment, variations, progressions), edit details (changes the session copy only), remove.
+- **Sync actions per item:** "Osveži iz biblioteke" (confirm: replaces session copy with the current library version) and "Sačuvaj u biblioteku" (update original or save as new exercise). Item shows "verzija od <datum>" and "original obrisan" when applicable.
+- **Actions on session:** create, edit, duplicate (with all snapshots), delete (soft), list sorted by date with search.
+
+## 8. Animation (Phase 6)
+- Per board: one or more named animations; each a list of steps.
+- Editing: add/duplicate/delete/reorder steps; in a step, move players/ball to new positions; set ball carrier; step duration.
+- Playback: play, pause, previous/next step, restart, speed 0.5× / 1× / 1.5× / 2×; full-screen presentation mode.
+- Arrows attached to players follow them; elements not moved in a step keep their previous position.
+- Saved with the board; included in session snapshots.
+
+## 9. Export & print (Phase 7)
+- Board → PNG (2× resolution, transparent or pitch background).
+- Exercise → PDF (A4 portrait): BOX TO BOX header, title, category/age/players/duration/area, board, objective, organization, instructions, coaching points, variations/progressions, equipment.
+- Session → PDF: cover with session data and exercise list with durations, then one section per exercise.
+- Print: printer-friendly layouts for exercise and session (light theme, no UI chrome).
+- Serbian characters correct in all exports. iPhone: share sheet / save; desktop: download.
+
+## 10. Key workflows
+1. **First run:** login → Default Football Legend created → dashboard.
+2. **Create exercise:** Nova vežba → fill basics → draw on embedded board → save → appears in library and dashboard.
+3. **Plan training:** Novi trening → set date/objective → add exercises from library → reorder, adjust durations → total updates → save → export PDF.
+4. **Customize notation:** Legende → duplicate default → edit colours/shapes → set as default → new boards use it; old boards unchanged until "Ažuriraj prema legendi".
+5. **Animate:** open board → Animacija → add steps by moving players/ball → play.
+
+## 11. Non-functional
+- First load on 4G < 3 s (app shell cached afterwards). Board interaction ≥ 50 fps with 100 elements on a mid-range phone.
+- Accessibility: keyboard reachable controls, visible focus, contrast AA, touch targets ≥ 44 px.
+- No secrets in the repository (public on GitHub). No personal data in logs.

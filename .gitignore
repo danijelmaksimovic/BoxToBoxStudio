@@ -1,0 +1,23 @@
+# dependencies & builds
+node_modules/
+dist/
+dev-dist/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# secrets – never commit (repository is public)
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
+
+# editors / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.log
