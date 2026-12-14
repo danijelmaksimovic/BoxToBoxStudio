@@ -34,13 +34,18 @@ test('main navigation reaches every module', async ({ page }) => {
         ['Treninzi', '/sessions', 'fazi 5'],
         ['Vežbe', '/exercises', 'fazi 4'],
         ['Taktička tabla', '/board', 'fazi 3'],
-        ['Legende', '/legends', 'fazi 2'],
       ]
   for (const [label, path, phase] of targets) {
     await nav.getByRole('link', { name: label, exact: true }).click()
     await expect(page).toHaveURL(path)
     await expect(page.getByText(`Ovaj modul se razvija u ${phase}.`)).toBeVisible()
   }
+})
+
+test('legends require a database in local preview mode', async ({ page }) => {
+  await page.goto('/legends')
+  await expect(page.getByRole('heading', { level: 1, name: 'Legende' })).toBeVisible()
+  await expect(page.getByText('Potrebna je baza podataka')).toBeVisible()
 })
 
 test('mobile "Više" page links to legends and settings', async ({ page }) => {

@@ -1,7 +1,9 @@
 # dependencies & builds
 node_modules/
 dist/
+dist-e2e/
 dev-dist/
+dist-e2e/
 coverage/
 playwright-report/
 test-results/
@@ -11,6 +13,7 @@ test-results/
 .env
 .env.*
 !.env.example
+!.env.e2e
 supabase/.temp/
 supabase/.branches/
 

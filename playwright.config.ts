@@ -12,8 +12,10 @@ export default defineConfig({
     { name: 'iphone-webkit', use: { ...devices['iPhone 15'] } },
   ],
   webServer: {
-    command: 'npm run preview -- --port 4173 --strictPort',
+    // separate build in mode 'e2e' (.env.e2e = no Supabase), so tests never touch real data
+    command: 'npx vite build --mode e2e --outDir dist-e2e && npx vite preview --outDir dist-e2e --port 4173 --strictPort',
     url: 'http://localhost:4173',
-    reuseExistingServer: true,
+    reuseExistingServer: false,
+    timeout: 120_000,
   },
 })

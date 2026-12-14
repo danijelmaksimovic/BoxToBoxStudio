@@ -1,6 +1,12 @@
-# BOX TO BOX – Database v1.0 (draft, not yet applied)
+# BOX TO BOX – Database v1.1 (legends: migration written in Phase 2; other tables still draft)
 
-Postgres on Supabase. Applied in Phases 1–5 as migrations in `supabase/migrations/`; this file is the reference and is updated with every migration.
+Postgres on Supabase. Applied in Phases 2–5 as migrations in `supabase/migrations/`; this file is the reference and is updated with every migration.
+
+| Migration | Phase | Content |
+|---|---|---|
+| `20261214120000_legends.sql` | 2 | enums `symbol_shape`, `line_style`; tables `legends`, `legend_categories`, `legend_symbols`; RLS; legend RPCs (§8) |
+
+Migrations are tested locally against Postgres in WASM (PGlite, `supabase/tests/`) with a stub `auth` schema – no Docker needed.
 
 ## 1. Conventions
 - `id uuid primary key default gen_random_uuid()` – stable, never reused, never derived from names.
@@ -11,14 +17,15 @@ Postgres on Supabase. Applied in Phases 1–5 as migrations in `supabase/migrati
 
 ## 2. Tables
 
-### profiles
+### profiles (deferred – not needed until a later phase)
+The default legend is `legends.is_default` (one per owner), so `profiles.default_legend_id` is dropped. Theme/locale stay in localStorage for now.
+
 | column | type | notes |
 |---|---|---|
 | id | uuid PK → auth.users(id) on delete cascade | created by trigger on sign-up |
 | display_name | text | ≤ 80 |
 | locale | text | default `'sr-Latn'` |
 | theme | enum `theme_mode` (system, light, dark) | default system |
-| default_legend_id | uuid → legends(id) on delete set null | |
 | updated_at | timestamptz | |
 
 ### legends
@@ -28,8 +35,8 @@ Postgres on Supabase. Applied in Phases 1–5 as migrations in `supabase/migrati
 
 ### legend_categories
 `id, owner_id, legend_id → legends on delete cascade, name (1–60), system_key text null, sort_order int, created_at, updated_at`
-- `system_key` ∈ players, opponents, goalkeepers, equipment, ball, movement, passing, zones, custom for the 9 initial categories (used for i18n of the name and for Simple-mode palette); null for user categories.
-- A category that still contains symbols cannot be deleted; its symbols must be moved first (default target: `custom`).
+- `system_key` ∈ players, opponents, goalkeepers, equipment, ball, movement, passing, zones, custom for the 9 initial categories (used for the Simple-mode palette); null for user categories. Unique per legend. Names are stored (Serbian), not translated, so the user can rename them.
+- A category that still contains active symbols cannot be deleted (`category_not_empty`); the `custom` category ("Ostalo") cannot be deleted at all. Soft-deleted symbols of a deleted category are moved to `custom`.
 
 ### legend_symbols
 | column | type | notes |
@@ -41,12 +48,12 @@ Postgres on Supabase. Applied in Phases 1–5 as migrations in `supabase/migrati
 | shape | enum `symbol_shape` (circle, square, triangle, x, line, arrow, text, custom_svg) | |
 | fill_color, stroke_color | text, CHECK `^#[0-9A-Fa-f]{6}$` | |
 | line_style | enum (solid, dashed, dotted) null | for line/arrow |
-| stroke_width | numeric 0.5–10 | |
-| label | text ≤ 4 | optional text drawn on symbol |
+| stroke_width | numeric 0.5–10 | unit = 0.1 m on the pitch (1.5 → 15 cm line) |
+| label | text 1–4 null | optional text drawn on symbol; required for shape = text |
 | number | smallint 0–99 null | optional |
-| size | numeric 0.3–5 | default size in metres |
+| size | numeric 0.3–12 | diameter in metres (marker/goal); length for line/arrow |
 | description | text ≤ 500 | meaning |
-| svg_markup | text ≤ 20 000 | sanitized on input (DOMPurify) and re-validated; required iff shape = custom_svg |
+| svg_markup | text ≤ 20 000 | sanitized on input (DOMPurify: no script, style, foreignObject, image, use, href, on*); DB CHECK rejects script/foreignObject/javascript:/on* again; required iff shape = custom_svg; rendered only as an image data URL, never inlined into the DOM |
 | is_active | bool default true | inactive = hidden from palette, still renders |
 | sort_order | int | |
 
@@ -163,7 +170,22 @@ Limits: ≤ 500 elements, ≤ 50 steps per animation, ≤ 10 animations per boar
 
 ## 6. Seeding
 - Global (migration): 11 system exercise categories (warm_up, technical, tactical, rondo, possession, finishing, attacking, defending, transitions, set_pieces, physical).
-- Per user (on first login, idempotent RPC `bootstrap_user()`): "Default Football Legend" with the 9 categories and the default symbols (player, goalkeeper, opponent, opponent GK, ball, cone, marker, mini goal, goal, mannequin, ladder, hurdle, pass arrow, run arrow, dribble line, zone) – owned by the user so it can be edited.
+- Per user (on first visit of Legende, idempotent RPC `bootstrap_legends(payload)` with an advisory lock): "Default Football Legend" with the 9 categories and 19 default symbols, owned by the user so it can be edited. The payload is built by the app (`src/domain/legend/defaultLegend.ts`) and checked by the DB constraints.
 
 ## 7. Indexes
 `owner_id` on all owner tables; `(owner_id, updated_at desc)` for dashboard lists; GIN on `boards.symbol_ids`, `exercises.tags`, `exercises.equipment`; `session_exercises(session_id, position)`; trigram/`unaccent` search on `exercises.title` (so "cucanje" finds "čučanje") – added in Phase 4.
+
+## 8. Legend functions (Phase 2)
+All `security invoker` (RLS applies); `execute` granted to `authenticated` only. Business errors are raised as exception messages that the app maps to Serbian texts (`src/lib/errors.ts`).
+
+| Function | Purpose | Errors |
+|---|---|---|
+| `bootstrap_legends(p_default_payload jsonb) → uuid` | creates the default legend if the user has none | – |
+| `import_legend(p_payload jsonb, p_make_default bool) → uuid` | one transaction: legend + categories + symbols (used by create, duplicate, import) | constraint errors (whole import rolled back) |
+| `set_default_legend(p_legend_id)` | exactly one default per owner | `legend_not_found` |
+| `delete_legend(p_legend_id)` | soft delete; moves the default to another legend | `last_legend`, `legend_not_found` |
+| `delete_legend_category(p_category_id)` | deletes an empty category | `custom_category_protected`, `category_not_empty` |
+| `reorder_legend_symbols(uuid[])`, `reorder_legend_categories(uuid[])` | sort_order = array position | – |
+| `legend_symbol_usage(uuid[]) → (symbol_id, usage)` | boards/sessions using a symbol; returns 0 until boards exist (Phase 3 replaces it) | – |
+
+Legend export file (`*.legend.json`): `{ format: "box-to-box.legend", version: 1, exportedAt, legend, categories[{key, name, systemKey, sortOrder}], symbols[{categoryKey, …appearance}] }` – no ids or owner, so it imports into any account. Validated by zod (`legendExportSchema`) with a per-item error list before anything is written.

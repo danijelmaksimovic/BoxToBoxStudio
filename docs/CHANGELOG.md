@@ -1,5 +1,15 @@
 # BOX TO BOX – Changelog
 
+## 2026-12-14 – Phase 2: Custom Legend Builder
+- Migration `20261214120000_legends.sql`: `legends`, `legend_categories`, `legend_symbols` with CHECK constraints, single-default index, same-legend triggers, RLS (owner only, no anon) and RPCs (bootstrap, import, set default, delete with "last legend" protection, category delete rules, reorder, symbol usage).
+- Database tests on PGlite (Postgres in WASM) – 11 tests incl. RLS isolation between two users.
+- Domain: legend types, zod schemas (form + export v1), default legend (9 categories, 19 symbols), export/import with per-item errors, diacritics-insensitive search.
+- UI: legend list (create, import, duplicate, export, set default, delete), legend editor (search, category filter, drag-and-drop order, inactive symbols), symbol form with live preview on pitch and paper, categories dialog, custom SVG upload (sanitized with DOMPurify, rendered as an image only).
+- New dependencies: @tanstack/react-query, @dnd-kit/core + sortable + utilities, dompurify; dev: @electric-sql/pglite.
+- Legend routes are code-split (lazy). Toasts and confirm dialogs added to the UI kit.
+- Tests: Vitest and Playwright e2e always run in local preview mode (env overridden), independent of `.env.local`.
+- Schema changes vs. the Phase 0 draft: `profiles` deferred (default legend = `legends.is_default`), symbol size 0.3–12 m, `stroke_width` unit 0.1 m, label 1–4 chars, category names stored instead of translated.
+
 ## 2026-12-14 – After Phase 1
 - Logo concept A (pitch mark) approved as the official BOX TO BOX logo.
 - Supabase project connected locally (publishable key, sign-up disabled); Cloudflare Pages production build from `main` succeeds.

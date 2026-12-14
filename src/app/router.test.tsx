@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { AuthProvider } from './auth/AuthProvider'
@@ -32,8 +32,8 @@ describe('app routes (local preview mode, no Supabase)', () => {
     const router = renderAt('/')
     const [sidebar] = screen.getAllByRole('navigation', { name: 'Glavna navigacija' })
     await userEvent.click(within(sidebar!).getByRole('link', { name: 'Legende' }))
-    expect(router.state.location.pathname).toBe('/legends')
-    expect(screen.getByText('Ovaj modul se razvija u fazi 2.')).toBeInTheDocument()
+    await waitFor(() => expect(router.state.location.pathname).toBe('/legends'))
+    expect(await screen.findByText('Potrebna je baza podataka')).toBeInTheDocument()
   })
 
   it('switches the theme in settings', async () => {

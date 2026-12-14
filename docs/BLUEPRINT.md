@@ -110,8 +110,8 @@ Nothing AI-related is implemented. The architecture already allows it: board doc
 
 ## 12. Development workflow
 - One branch per phase (`phase-N`), small logical commits. At phase end: tests, docs, `PROJECT_STATE.md` update, report → owner approval → merge to `main` (+ push only with approval).
-- DB changes only through SQL files in `supabase/migrations/`, applied to the hosted project with the Supabase CLI (`supabase db push`; no Docker/local stack needed).
-- Testing per phase: `tsc --noEmit`, lint, Vitest (domain + components), Playwright e2e for main flows (Chromium, WebKit, mobile viewport), build, console-error check. RLS tested with two test users. Real-device checks (iPhone + Android) listed as manual steps.
+- DB changes only through SQL files in `supabase/migrations/`, applied to the hosted project by the owner in the Supabase SQL Editor (README → Database migrations). They are tested first against Postgres in WASM (`@electric-sql/pglite`, dev dependency) with a stub `auth` schema: constraints, triggers, RPCs and RLS isolation between two users.
+- Testing per phase: `tsc -b`, lint, Vitest (domain + components + DB), Playwright e2e (built in mode `e2e` = always local preview, never touches real data), Playwright e2e for main flows (Chromium, WebKit, mobile viewport), build, console-error check. RLS tested with two test users. Real-device checks (iPhone + Android) listed as manual steps.
 
 ## 13. Phases
 | # | Scope | Verification |

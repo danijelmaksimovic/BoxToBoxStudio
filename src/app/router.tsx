@@ -30,9 +30,14 @@ export const routes: RouteObject[] = [
             path: 'board',
             element: <ModulePlaceholder title="nav.board" description="placeholder.board" phase={3} />,
           },
+          // feature modules are code-split: loaded on first visit
           {
             path: 'legends',
-            element: <ModulePlaceholder title="nav.legends" description="placeholder.legends" phase={2} />,
+            lazy: async () => ({ Component: (await import('@/features/legends/LegendsPage')).LegendsPage }),
+          },
+          {
+            path: 'legends/:legendId',
+            lazy: async () => ({ Component: (await import('@/features/legends/LegendEditorPage')).LegendEditorPage }),
           },
           { path: 'settings', element: <SettingsPage /> },
           { path: 'more', element: <MorePage /> },

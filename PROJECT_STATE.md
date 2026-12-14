@@ -6,13 +6,13 @@
 **Rules:** one phase at a time; next phase only after the owner's explicit approval. Communication in Serbian, code/identifiers in English.
 
 ## Current phase
-**Phase 1 – Foundation & UI: approved by owner 2026-12-14, merged into `main` and pushed (triggers Cloudflare Pages build).**
-Phase 2 (Custom Legend Builder) not started – requires explicit approval.
+**Phase 2 – Custom Legend Builder: implemented on branch `phase-2`, waiting for owner review and approval.**
+The migration must be applied by the owner in the Supabase SQL Editor before Legende works with the real database. Phase 3 not started.
 
 ## Phases
 - [x] Phase 0 – Architecture, schema, documentation, environment (approved 2026-12-14)
 - [x] Phase 1 – Foundation & UI (approved 2026-12-14)
-- [ ] Phase 2 – Custom Legend Builder
+- [ ] Phase 2 – Custom Legend Builder (done, awaiting approval)
 - [ ] Phase 3 – Tactical Board
 - [ ] Phase 4 – Exercise Library
 - [ ] Phase 5 – Training Planner
@@ -50,14 +50,28 @@ Phase 2 (Custom Legend Builder) not started – requires explicit approval.
 - Tests: 13 unit/component (Vitest), 19 e2e (Playwright: desktop Chromium, Android Chromium, iPhone WebKit).
 - Logo concepts A/B/C in `docs/brand/logo-concepts.html`; **concept A approved** 2026-12-14.
 
+## Completed in Phase 2
+- Migration `supabase/migrations/20261214120000_legends.sql` (tables, constraints, RLS, RPCs) + 11 DB tests on PGlite.
+- Domain layer `src/domain/legend` (types, zod schemas, default legend, export/import v1, search).
+- API layer `src/features/legends/api.ts` (only Supabase consumer, validated rows) + react-query hooks with toasts and optimistic reorder.
+- Pages: `/legends` (list) and `/legends/:legendId` (editor), lazy-loaded; local preview mode shows "Potrebna je baza podataka".
+- Symbol form: 8 shapes, colours with swatches, line style/width, label, number, size, description, active flag, custom SVG (sanitized), live preview on pitch and paper; duplicate and delete (with usage count – 0 until Phase 3).
+- Categories: add, rename, drag reorder, delete (blocked when not empty; "Ostalo" protected).
+- Export `<name>.legend.json` and import with a per-item error list; import is one DB transaction.
+- UI kit: Dialog (bottom sheet on phone), ConfirmDialog, Menu, SortableList (dnd-kit, handle only), Toaster, ColorField, form controls.
+- Tests: 56 Vitest (domain, lib, DB, components), 22 Playwright e2e (3 device profiles).
+
 ## Blockers / owner actions
+- **Apply the Phase 2 migration** in Supabase SQL Editor (README → Database migrations), then test Legende with the real account.
 - ~~Supabase project + user + `.env.local`~~ – done 2026-12-14: publishable key, auth healthy, public sign-up disabled, email provider on (verified). Owner to confirm a successful login with the real account. Cloudflare env variables for production still to be set by owner.
 - ~~Cloudflare Pages project connected to the repo~~ – done 2026-12-14, production build from `main` succeeds (owner confirmed). Real-device install check still pending.
 
 ## Known issues / limitations
 - Login with the real Supabase project: redirect to /login and the wrong-credentials message verified locally; successful login is confirmed by the owner (Claude does not enter real passwords).
-- Main JS bundle 646 kB (189 kB gzip) → Vite size warning. Acceptable for now; route-level code splitting planned when the board arrives (Phase 3).
+- Main JS bundle 686 kB (201 kB gzip) → Vite size warning. Legend pages are already lazy chunks; splitting the Supabase client / vendor chunk is planned with the board (Phase 3).
+- Symbol usage count is always 0 until boards exist (Phase 3 replaces `legend_symbol_usage`).
+- Legend UI was verified with mocked API in component tests and in local preview mode; the real-database flow is verified only after the owner applies the migration.
 - Service worker registers in Playwright Chromium; the Claude in-app browser pane refuses SW registration (pane limitation). Real-device install (iPhone, Android) to be checked after deployment.
 
 ## Next approved task
-None. Phase 2 starts only after the owner's explicit approval.
+None. Phase 3 (Tactical Board) starts only after the owner's explicit approval of Phase 2.

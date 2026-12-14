@@ -27,7 +27,7 @@ Without `.env.local` the app runs in **local preview mode** (no login, nothing i
 | Command | Purpose |
 |---|---|
 | `npm run check` | type check + lint + unit tests + production build |
-| `npm run test` | unit/component tests (Vitest) |
+| `npm run test` | unit/component tests + database tests (Vitest; migrations run in PGlite) |
 | `npm run test:e2e` | end-to-end tests on desktop Chromium, Android (Chromium) and iPhone (WebKit) against the production build; first time: `npx playwright install chromium webkit` |
 | `npm run build` / `npm run preview` | production build / serve it on http://localhost:4173 |
 
@@ -38,6 +38,14 @@ Without `.env.local` the app runs in **local preview mode** (no login, nothing i
 4. **Project Settings → API Keys**: copy the *Project URL* and the **anon / publishable** key. Never use the `service_role` / secret key in this app.
 5. Copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. `.env.local` is git-ignored – the repository is public.
 6. `npm run dev` → the app now asks for login.
+
+### Database migrations
+Each phase that changes the database adds a file in `supabase/migrations/`. Apply new files **in name order**, once each:
+1. Supabase dashboard → **SQL Editor → New query**.
+2. Paste the whole content of the migration file (e.g. `20261214120000_legends.sql`) and press **Run**. It must end with "Success. No rows returned".
+3. Nothing else is needed – the app creates the "Default Football Legend" on the first visit of **Legende**.
+
+Migrations are tested locally (`npm run test` runs them in an in-memory Postgres, PGlite), so no Docker or Supabase CLI is required.
 
 ## Deployment – Cloudflare Pages (once)
 1. [dash.cloudflare.com](https://dash.cloudflare.com) → **Workers & Pages → Create → Pages → Connect to Git** → select the `BoxToBoxStudio` repository.
