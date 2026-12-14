@@ -6,12 +6,12 @@
 **Rules:** one phase at a time; next phase only after the owner's explicit approval. Communication in Serbian, code/identifiers in English.
 
 ## Current phase
-**Phase 1 – Foundation & UI: implemented and tested, awaiting owner review/approval.** Work branch `phase-1` (committed, not merged, not pushed).
-Phase 0 approved 2026-12-14 and merged into `main`.
+**Phase 1 – Foundation & UI: approved by owner 2026-12-14, merged into `main` and pushed (triggers Cloudflare Pages build).**
+Phase 2 (Custom Legend Builder) not started – requires explicit approval.
 
 ## Phases
 - [x] Phase 0 – Architecture, schema, documentation, environment (approved 2026-12-14)
-- [x] Phase 1 – Foundation & UI (awaiting approval)
+- [x] Phase 1 – Foundation & UI (approved 2026-12-14)
 - [ ] Phase 2 – Custom Legend Builder
 - [ ] Phase 3 – Tactical Board
 - [ ] Phase 4 – Exercise Library
@@ -62,4 +62,4 @@ Phase 0 approved 2026-12-14 and merged into `main`.
 - Temporary logo = concept A until a concept is approved.
 
 ## Next approved task
-None. Phase 2 starts only after the owner's explicit approval of Phase 1.
+None. Phase 2 starts only after the owner's explicit approval.
