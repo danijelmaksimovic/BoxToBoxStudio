@@ -101,7 +101,7 @@ Stored inside the board document: `animations[]` → `steps[]`. Step 0 is the st
 - **Errors**: react-query error states, toast for transient errors, inline messages for forms, error boundary per route. Optimistic UI only for reorder.
 - **i18n**: typed dictionary `sr.ts` + `t()` (plain function, typed keys; a locale switch will reload the app); plurals via `Intl.PluralRules('sr-Latn')`; dates via `Intl.DateTimeFormat`. No hard-coded UI strings.
 - **Theme**: CSS variables (light/dark) mapped to Tailwind tokens. Foundation navy/charcoal (`#0F172A`-range), accent pitch green (`#16A34A`-range), neutral greys. Theme follows system by default, switchable in Settings.
-- **Branding**: "BOX TO BOX" text wordmark until a logo is approved; logo concepts are presented in Phase 1, not finalized without approval.
+- **Branding**: logo concept **A (pitch mark)** approved 2026-12-14 – navy rounded square with green pitch outline, both penalty boxes and the halfway line, next to the "BOX TO BOX" wordmark (Inter ExtraBold, wide tracking). Source: `public/favicon.svg` (PWA icons are generated from it) and `src/ui/Logo.tsx`. Alternatives B/C kept in `docs/brand/logo-concepts.html`.
 - **PWA**: `registerType: prompt` – a new version is activated only after the user taps "Osveži" (never reloads unsaved work); manifest (name/short_name "BOX TO BOX", description "Football Coaching & Training Platform", theme colours, icons incl. apple-touch-icon, standalone). App shell cached; data offline read-only in Phase 7 (react-query persisted to IndexedDB). Editing requires a connection and the UI says so.
 - **iOS**: safe-area insets, `100dvh`, inputs ≥ 16 px, installed PWA has its own login session.
 

@@ -48,18 +48,16 @@ Phase 2 (Custom Legend Builder) not started – requires explicit approval.
 - Supabase client + email/password login, route guard, sign-out; local preview mode without env variables.
 - PWA: manifest, generated icons (incl. maskable + apple-touch), Workbox precache, update prompt.
 - Tests: 13 unit/component (Vitest), 19 e2e (Playwright: desktop Chromium, Android Chromium, iPhone WebKit).
-- Logo concepts A/B/C in `docs/brand/logo-concepts.html` (decision pending).
+- Logo concepts A/B/C in `docs/brand/logo-concepts.html`; **concept A approved** 2026-12-14.
 
 ## Blockers / owner actions
-- Supabase project + user + `.env.local` (README → Supabase setup). Needed before Phase 2 (data is stored from Phase 2 on).
-- Cloudflare Pages project connected to the repo (README → Deployment).
-- Choose a logo concept (A, B or C) or request changes.
+- ~~Supabase project + user + `.env.local`~~ – done 2026-12-14: publishable key, auth healthy, public sign-up disabled, email provider on (verified). Owner to confirm a successful login with the real account. Cloudflare env variables for production still to be set by owner.
+- ~~Cloudflare Pages project connected to the repo~~ – done 2026-12-14, production build from `main` succeeds (owner confirmed). Real-device install check still pending.
 
 ## Known issues / limitations
-- Login against a real Supabase project not tested yet (no project exists); only local preview mode is tested end-to-end.
+- Login with the real Supabase project: redirect to /login and the wrong-credentials message verified locally; successful login is confirmed by the owner (Claude does not enter real passwords).
 - Main JS bundle 646 kB (189 kB gzip) → Vite size warning. Acceptable for now; route-level code splitting planned when the board arrives (Phase 3).
 - Service worker registers in Playwright Chromium; the Claude in-app browser pane refuses SW registration (pane limitation). Real-device install (iPhone, Android) to be checked after deployment.
-- Temporary logo = concept A until a concept is approved.
 
 ## Next approved task
 None. Phase 2 starts only after the owner's explicit approval.

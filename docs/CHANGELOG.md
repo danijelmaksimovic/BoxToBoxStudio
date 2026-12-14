@@ -1,5 +1,9 @@
 # BOX TO BOX – Changelog
 
+## 2026-12-14 – After Phase 1
+- Logo concept A (pitch mark) approved as the official BOX TO BOX logo.
+- Supabase project connected locally (publishable key, sign-up disabled); Cloudflare Pages production build from `main` succeeds.
+
 ## 2026-12-14 – Phase 1: Foundation & UI
 - Project initialized: Vite 8, React 19, TypeScript 6 (strict), Tailwind CSS 4, React Router, ESLint, Vitest, Playwright.
 - Runtime dependencies: react, react-dom, react-router, @supabase/supabase-js, zod, lucide-react (icons), @fontsource-variable/inter (self-hosted font, Latin subsets only).

@@ -1,6 +1,6 @@
 import { cn } from '@/lib/cn'
 
-/** Temporary BOX TO BOX mark + wordmark. The final logo is pending owner approval. */
+/** Official BOX TO BOX logo (concept A, pitch mark) + wordmark. Keep in sync with public/favicon.svg. */
 export function Logo({ className, compact = false }: { className?: string; compact?: boolean }) {
   return (
     <span className={cn('inline-flex items-center gap-2.5', className)}>
