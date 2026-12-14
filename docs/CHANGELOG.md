@@ -1,6 +1,6 @@
 # BOX TO BOX – Changelog
 
-## 2026-12-14 – Phase 2: Custom Legend Builder
+## 2026-12-14 – Phase 2: Custom Legend Builder (approved)
 - Migration `20261214120000_legends.sql`: `legends`, `legend_categories`, `legend_symbols` with CHECK constraints, single-default index, same-legend triggers, RLS (owner only, no anon) and RPCs (bootstrap, import, set default, delete with "last legend" protection, category delete rules, reorder, symbol usage).
 - Database tests on PGlite (Postgres in WASM) – 11 tests incl. RLS isolation between two users.
 - Domain: legend types, zod schemas (form + export v1), default legend (9 categories, 19 symbols), export/import with per-item errors, diacritics-insensitive search.
