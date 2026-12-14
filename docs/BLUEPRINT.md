@@ -11,15 +11,16 @@ AI notebook scanning is **out of scope** for the MVP (see §11 for the preparati
 ## 2. Stack
 | Area | Choice | Reason |
 |---|---|---|
-| UI | React + TypeScript (strict) + Vite + Tailwind CSS | preferred stack |
+| UI | React 19 + TypeScript 6 (strict) + Vite 8 + Tailwind CSS 4 | preferred stack; TS 6 (not 7) because typescript-eslint supports < 6.1 |
 | Routing | react-router | standard |
-| Server state | @tanstack/react-query | caching, loading/error states, later offline persistence |
-| Editor state | zustand | tool, selection, zoom, history outside React tree |
+| Server state | @tanstack/react-query (added in Phase 2) | caching, loading/error states, later offline persistence |
+| Editor state | zustand (added in Phase 3) | tool, selection, zoom, history outside React tree |
 | Validation | zod | one schema for forms, board documents, JSON import; reused to generate JSON Schema for DB checks |
 | Backend | Supabase (Postgres, Auth, Storage) | no own server needed: no secrets live in the app (MVP has no AI/paid APIs) |
-| List reordering | @dnd-kit | touch-capable sortable lists (symbols, session exercises) |
-| PWA | vite-plugin-pwa (Workbox) | manifest + service worker |
-| Font | Inter via @fontsource (self-hosted, OFL) | full Serbian Latin (č ć đ š ž), works offline, embeddable in PDF |
+| List reordering | @dnd-kit (added in Phase 2) | touch-capable sortable lists (symbols, session exercises) |
+| Icons | lucide-react | consistent, tree-shaken SVG icons |
+| PWA | vite-plugin-pwa (Workbox) + @vite-pwa/assets-generator | manifest + service worker; icons generated from `public/favicon.svg` at build time |
+| Font | Inter via @fontsource-variable (self-hosted, OFL; only Latin + Latin Ext subsets in `src/fonts.css`) | full Serbian Latin (č ć đ š ž), works offline, embeddable in PDF |
 | Export (Phase 7, to validate) | jsPDF + svg2pdf.js | vector board in PDF, embedded Inter font |
 | Tests | Vitest, Testing Library, Playwright (Chromium + WebKit + mobile emulation) | |
 | Hosting | Cloudflare Pages (static, HTTPS, deploy from GitHub) | free tier allows commercial use; HTTPS required for PWA install |
@@ -94,14 +95,14 @@ Stored inside the board document: `animations[]` → `steps[]`. Step 0 is the st
 - Total session duration is computed from items, never stored.
 
 ## 10. Cross-cutting
-- **Auth**: Supabase email + password; public sign-ups disabled in the Supabase dashboard (single user). Every query is protected by RLS, so the public anon/publishable key is safe in the frontend. The service-role key is never used in the app or committed.
+- **Auth**: Supabase email + password; without env variables the app runs in *local preview mode* (no login, banner shown); public sign-ups disabled in the Supabase dashboard (single user). Every query is protected by RLS, so the public anon/publishable key is safe in the frontend. The service-role key is never used in the app or committed.
 - **Env**: `.env.local` (git-ignored) with `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`; `.env.example` committed without values. The GitHub repo is **public**: no personal data, keys or real exercises in the repo.
 - **Validation**: zod on every form, import and API response; Postgres CHECK constraints, enums and `pg_jsonschema` on board documents so the DB never relies on the frontend alone.
 - **Errors**: react-query error states, toast for transient errors, inline messages for forms, error boundary per route. Optimistic UI only for reorder.
-- **i18n**: typed dictionary `sr.ts` + `t()`; plurals via `Intl.PluralRules('sr-Latn')`; dates via `Intl.DateTimeFormat`. No hard-coded UI strings.
+- **i18n**: typed dictionary `sr.ts` + `t()` (plain function, typed keys; a locale switch will reload the app); plurals via `Intl.PluralRules('sr-Latn')`; dates via `Intl.DateTimeFormat`. No hard-coded UI strings.
 - **Theme**: CSS variables (light/dark) mapped to Tailwind tokens. Foundation navy/charcoal (`#0F172A`-range), accent pitch green (`#16A34A`-range), neutral greys. Theme follows system by default, switchable in Settings.
 - **Branding**: "BOX TO BOX" text wordmark until a logo is approved; logo concepts are presented in Phase 1, not finalized without approval.
-- **PWA**: manifest (name/short_name "BOX TO BOX", description "Football Coaching & Training Platform", theme colours, icons incl. apple-touch-icon, standalone). App shell cached; data offline read-only in Phase 7 (react-query persisted to IndexedDB). Editing requires a connection and the UI says so.
+- **PWA**: `registerType: prompt` – a new version is activated only after the user taps "Osveži" (never reloads unsaved work); manifest (name/short_name "BOX TO BOX", description "Football Coaching & Training Platform", theme colours, icons incl. apple-touch-icon, standalone). App shell cached; data offline read-only in Phase 7 (react-query persisted to IndexedDB). Editing requires a connection and the UI says so.
 - **iOS**: safe-area insets, `100dvh`, inputs ≥ 16 px, installed PWA has its own login session.
 
 ## 11. Future AI scanner – preparation only

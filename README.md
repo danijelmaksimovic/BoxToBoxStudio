@@ -2,7 +2,7 @@
 
 Football Coaching & Training Platform – a progressive web app for creating exercises on an interactive tactical board, managing a personal exercise library, planning training sessions, animating movements and exporting professional PDFs.
 
-**Status:** Phase 0 (architecture & documentation). No application code yet – see [PROJECT_STATE.md](PROJECT_STATE.md).
+**Status:** see [PROJECT_STATE.md](PROJECT_STATE.md).
 
 ## Documentation
 - [PROJECT_STATE.md](PROJECT_STATE.md) – current phase, decisions, blockers
@@ -12,6 +12,37 @@ Football Coaching & Training Platform – a progressive web app for creating exe
 - [docs/CHANGELOG.md](docs/CHANGELOG.md) – change history
 
 ## Stack
-React · TypeScript · Vite · Tailwind CSS · Supabase (Postgres, Auth, Storage) · SVG tactical board · PWA · Cloudflare Pages.
+React 19 · TypeScript 6 · Vite 8 · Tailwind CSS 4 · React Router · Supabase (Postgres, Auth, Storage) · vite-plugin-pwa · Vitest · Playwright · Cloudflare Pages.
 
-Setup instructions will be added in Phase 1.
+## Local development
+Requirements: Node.js ≥ 22 (LTS).
+
+```bash
+npm install
+npm run dev            # http://localhost:5173
+```
+
+Without `.env.local` the app runs in **local preview mode** (no login, nothing is saved, a banner says so).
+
+| Command | Purpose |
+|---|---|
+| `npm run check` | type check + lint + unit tests + production build |
+| `npm run test` | unit/component tests (Vitest) |
+| `npm run test:e2e` | end-to-end tests on desktop Chromium, Android (Chromium) and iPhone (WebKit) against the production build; first time: `npx playwright install chromium webkit` |
+| `npm run build` / `npm run preview` | production build / serve it on http://localhost:4173 |
+
+## Supabase setup (once)
+1. [supabase.com](https://supabase.com) → **New project**: name `box-to-box`, region **Central EU (Frankfurt)**, strong database password (keep it in a password manager).
+2. **Authentication → Sign In / Providers**: keep *Email* enabled and **turn off "Allow new users to sign up"** (single-user app).
+3. **Authentication → Users → Add user → Create new user**: your e-mail + password, tick *Auto Confirm User*.
+4. **Project Settings → API Keys**: copy the *Project URL* and the **anon / publishable** key. Never use the `service_role` / secret key in this app.
+5. Copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. `.env.local` is git-ignored – the repository is public.
+6. `npm run dev` → the app now asks for login.
+
+## Deployment – Cloudflare Pages (once)
+1. [dash.cloudflare.com](https://dash.cloudflare.com) → **Workers & Pages → Create → Pages → Connect to Git** → select the `BoxToBoxStudio` repository.
+2. Production branch `main` · Build command `npm run build` · Output directory `dist`.
+3. Environment variables (Production): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `NODE_VERSION` = `22`.
+4. Save and deploy. Every push to `main` (i.e. every approved phase) deploys automatically to `https://<project>.pages.dev`.
+
+The app shell is public; all data is protected by login and Row Level Security.

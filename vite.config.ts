@@ -1,0 +1,57 @@
+/// <reference types="vitest/config" />
+import { fileURLToPath, URL } from 'node:url'
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+import { VitePWA } from 'vite-plugin-pwa'
+import { minimal2023Preset } from '@vite-pwa/assets-generator/config'
+import pkg from './package.json' with { type: 'json' }
+
+const NAVY = '#0F172A'
+
+export default defineConfig({
+  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+  plugins: [
+    react(),
+    tailwindcss(),
+    VitePWA({
+      registerType: 'prompt',
+      pwaAssets: {
+        image: 'public/favicon.svg',
+        overrideManifestIcons: true,
+        preset: {
+          ...minimal2023Preset,
+          maskable: { ...minimal2023Preset.maskable, resizeOptions: { background: NAVY } },
+          apple: { ...minimal2023Preset.apple, resizeOptions: { background: NAVY } },
+        },
+      },
+      manifest: {
+        id: '/',
+        name: 'BOX TO BOX',
+        short_name: 'BOX TO BOX',
+        description: 'Football Coaching & Training Platform',
+        lang: 'sr-Latn',
+        start_url: '/',
+        scope: '/',
+        display: 'standalone',
+        orientation: 'any',
+        background_color: NAVY,
+        theme_color: NAVY,
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+        navigateFallback: '/index.html',
+      },
+    }),
+  ],
+  resolve: {
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
+  test: {
+    environment: 'jsdom',
+    globals: false,
+    setupFiles: ['./src/test/setup.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
+    css: false,
+  },
+})
