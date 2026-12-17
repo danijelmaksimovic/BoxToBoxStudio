@@ -6,14 +6,14 @@
 **Rules:** one phase at a time; next phase only after the owner's explicit approval. Communication in Serbian, code/identifiers in English.
 
 ## Current phase
-**Phase 3 – Tactical Board: implemented on branch `phase-3`, waiting for owner review and approval.**
-The owner must apply `supabase/migrations/20261217120000_boards.sql` in the Supabase SQL Editor before boards can be saved. Phase 4 not started.
+**Phase 3 – Tactical Board: approved by owner 2026-12-17, merged into `main` and pushed.**
+The owner must apply `supabase/migrations/20261217120000_boards.sql` in the Supabase SQL Editor before boards can be saved. Phase 4 (Exercise Library) not started – requires explicit approval.
 
 ## Phases
 - [x] Phase 0 – Architecture, schema, documentation, environment (approved 2026-12-14)
 - [x] Phase 1 – Foundation & UI (approved 2026-12-14)
 - [x] Phase 2 – Custom Legend Builder (approved 2026-12-14)
-- [ ] Phase 3 – Tactical Board (done, awaiting approval)
+- [x] Phase 3 – Tactical Board (approved 2026-12-17)
 - [ ] Phase 4 – Exercise Library
 - [ ] Phase 5 – Training Planner
 - [ ] Phase 6 – Animation System
@@ -83,4 +83,4 @@ The owner must apply `supabase/migrations/20261217120000_boards.sql` in the Supa
 - Service worker registers in Playwright Chromium; the Claude in-app browser pane refuses SW registration (pane limitation). Real-device install (iPhone, Android) to be checked after deployment.
 
 ## Next approved task
-None. Phase 4 (Exercise Library) starts only after the owner's explicit approval of Phase 3.
+None. Phase 4 (Exercise Library) starts only after the owner's explicit approval.

@@ -1,6 +1,6 @@
 # BOX TO BOX – Changelog
 
-## 2026-12-17 – Phase 3: Tactical Board
+## 2026-12-17 – Phase 3: Tactical Board (approved)
 - Migration `20261217120000_boards.sql`: `boards` table (JSONB document, derived pitch_type/schema_version/symbol_ids, legend owner check, RLS), `board_document_is_valid()`, real `legend_symbol_usage` (legend symbol delete now warns with the number of boards).
 - Board document model in `src/domain/board` (types, zod schema + migrate, operations: add/update/remove, duplicate, z-order, groups, refresh from legend; geometry: frames, boxes, rotation, path simplification/smoothing).
 - Editor: SVG board with pitches (full/half/third/penalty/blank, horizontal/vertical, grass/plain), legend palette (tap to place or drag onto the board), tools (straight/dashed/pass/curved arrow, freehand path, rect/ellipse/polygon zone, text, numbered step), move/rotate/resize/point handles, marquee and long-press multi-select, group/ungroup, lock, z-order, undo/redo (100 steps, a drag = one step), zoom (buttons, wheel, pinch), pan (two fingers, middle button, Space+drag), fit, keyboard shortcuts, properties panel, Simple/Advanced mode (remembered), "Ažuriraj prema legendi" with undo, autosave.
