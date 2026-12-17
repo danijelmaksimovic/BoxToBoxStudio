@@ -1,5 +1,14 @@
 # BOX TO BOX – Changelog
 
+## 2026-12-17 – Phase 3: Tactical Board
+- Migration `20261217120000_boards.sql`: `boards` table (JSONB document, derived pitch_type/schema_version/symbol_ids, legend owner check, RLS), `board_document_is_valid()`, real `legend_symbol_usage` (legend symbol delete now warns with the number of boards).
+- Board document model in `src/domain/board` (types, zod schema + migrate, operations: add/update/remove, duplicate, z-order, groups, refresh from legend; geometry: frames, boxes, rotation, path simplification/smoothing).
+- Editor: SVG board with pitches (full/half/third/penalty/blank, horizontal/vertical, grass/plain), legend palette (tap to place or drag onto the board), tools (straight/dashed/pass/curved arrow, freehand path, rect/ellipse/polygon zone, text, numbered step), move/rotate/resize/point handles, marquee and long-press multi-select, group/ungroup, lock, z-order, undo/redo (100 steps, a drag = one step), zoom (buttons, wheel, pinch), pan (two fingers, middle button, Space+drag), fit, keyboard shortcuts, properties panel, Simple/Advanced mode (remembered), "Ažuriraj prema legendi" with undo, autosave.
+- Boards list with live previews, new board, delete; "Probna tabla" works without a database.
+- New dependency: zustand (editor state; ~1 kB) – planned in the blueprint.
+- Deviations from the Phase 0 draft: no `pg_jsonschema` (structural SQL check instead), no stored thumbnails (live SVG previews), groups as `groupId` on elements instead of a `groups` list, symbol label/number overrides per element.
+- PWA "ready offline" notice hides itself after 5 s and sits above the board toolbar.
+
 ## 2026-12-14 – Phase 2: Custom Legend Builder (approved)
 - Migration `20261214120000_legends.sql`: `legends`, `legend_categories`, `legend_symbols` with CHECK constraints, single-default index, same-legend triggers, RLS (owner only, no anon) and RPCs (bootstrap, import, set default, delete with "last legend" protection, category delete rules, reorder, symbol usage).
 - Database tests on PGlite (Postgres in WASM) – 11 tests incl. RLS isolation between two users.

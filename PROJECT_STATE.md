@@ -6,14 +6,14 @@
 **Rules:** one phase at a time; next phase only after the owner's explicit approval. Communication in Serbian, code/identifiers in English.
 
 ## Current phase
-**Phase 2 – Custom Legend Builder: approved by owner 2026-12-14, merged into `main` and pushed.**
-The migration must be applied by the owner in the Supabase SQL Editor before Legende works with the real database. Phase 3 (Tactical Board) not started – requires explicit approval.
+**Phase 3 – Tactical Board: implemented on branch `phase-3`, waiting for owner review and approval.**
+The owner must apply `supabase/migrations/20261217120000_boards.sql` in the Supabase SQL Editor before boards can be saved. Phase 4 not started.
 
 ## Phases
 - [x] Phase 0 – Architecture, schema, documentation, environment (approved 2026-12-14)
 - [x] Phase 1 – Foundation & UI (approved 2026-12-14)
 - [x] Phase 2 – Custom Legend Builder (approved 2026-12-14)
-- [ ] Phase 3 – Tactical Board
+- [ ] Phase 3 – Tactical Board (done, awaiting approval)
 - [ ] Phase 4 – Exercise Library
 - [ ] Phase 5 – Training Planner
 - [ ] Phase 6 – Animation System
@@ -61,17 +61,26 @@ The migration must be applied by the owner in the Supabase SQL Editor before Leg
 - UI kit: Dialog (bottom sheet on phone), ConfirmDialog, Menu, SortableList (dnd-kit, handle only), Toaster, ColorField, form controls.
 - Tests: 56 Vitest (domain, lib, DB, components), 22 Playwright e2e (3 device profiles).
 
+## Completed in Phase 3
+- Migration `20261217120000_boards.sql` + 5 DB tests (derived columns, usage count, invalid documents, RLS, legend owner).
+- Board domain model `src/domain/board` + 10 unit tests; editor store tests (history, drag = one step).
+- Board editor (`src/features/board/editor`): pitches, palette, all drawing tools, handles, multi-select, groups, lock, z-order, undo/redo, zoom/pan/pinch, properties, Simple/Advanced, refresh from legend.
+- `/board` list with live previews; `/board/:id` editor with autosave; `/board/scratch` unsaved board (works in local preview mode).
+- Tests: 74 Vitest, 29 Playwright e2e (3 device profiles; new board.spec.ts).
+
 ## Blockers / owner actions
-- **Apply the Phase 2 migration** in Supabase SQL Editor (README → Database migrations), then test Legende with the real account.
+- Phase 2 migration applied and Legende tested by the owner (2026-12-17).
+- **Apply the Phase 3 migration** (`20261217120000_boards.sql`) in Supabase SQL Editor, then test boards with the real account.
 - ~~Supabase project + user + `.env.local`~~ – done 2026-12-14: publishable key, auth healthy, public sign-up disabled, email provider on (verified). Owner to confirm a successful login with the real account. Cloudflare env variables for production still to be set by owner.
 - ~~Cloudflare Pages project connected to the repo~~ – done 2026-12-14, production build from `main` succeeds (owner confirmed). Real-device install check still pending.
 
 ## Known issues / limitations
 - Login with the real Supabase project: redirect to /login and the wrong-credentials message verified locally; successful login is confirmed by the owner (Claude does not enter real passwords).
-- Main JS bundle 686 kB (201 kB gzip) → Vite size warning. Legend pages are already lazy chunks; splitting the Supabase client / vendor chunk is planned with the board (Phase 3).
-- Symbol usage count is always 0 until boards exist (Phase 3 replaces `legend_symbol_usage`).
-- Legend UI was verified with mocked API in component tests and in local preview mode; the real-database flow is verified only after the owner applies the migration.
+- Main JS bundle 691 kB (203 kB gzip) → Vite size warning. Legends and board are lazy chunks; the main chunk is React, router, Supabase, zod and react-query (needed on every page). Acceptable for the < 3 s target; revisit in Phase 8.
+- Symbol usage counts boards only; session snapshots are added in Phase 5.
+- Pinch-zoom and touch drag are covered by code and manual checks only (Playwright emulates taps, not multi-touch); please test on iPhone and Android.
+- Default legend symbols are 2 m wide, so on a full pitch on a phone they are small; zoom in, use half/third pitch, or enlarge symbols in the legend / with "Veličina".
 - Service worker registers in Playwright Chromium; the Claude in-app browser pane refuses SW registration (pane limitation). Real-device install (iPhone, Android) to be checked after deployment.
 
 ## Next approved task
-None. Phase 3 (Tactical Board) starts only after the owner's explicit approval.
+None. Phase 4 (Exercise Library) starts only after the owner's explicit approval of Phase 3.

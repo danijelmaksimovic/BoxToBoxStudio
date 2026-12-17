@@ -74,7 +74,9 @@ The board is a **versioned JSON document** stored in `boards.document` (see DATA
 - **Pitch types**: `full` 105×68 · `half` 52.5×68 · `third` 35×68 · `penalty` 24×44 · `blank` (user size). Orientation horizontal/vertical.
 - **Element kinds**: `symbol` (players, GKs, ball, cones, goals, ladders… – every placeable item comes from a legend), `line` (straight/curved/freehand; solid/dashed/dotted; arrowheads; semantic `pass|run|dribble|shot|generic`; optional attachment to element ids so lines follow players), `zone` (rect/ellipse/polygon), `text`, `step` (numbered sequence badge).
 - **Legend reference + appearance snapshot**: an element stores `symbolRef {legendId, symbolId}` **and** a copy of the appearance (shape, colours, label, number, SVG) taken when placed. Old boards keep their original look when a legend changes; the board offers an explicit "Ažuriraj prema legendi" (refresh from legend) action that re-copies appearance for referenced symbols that still exist.
-- **Array order = z-order.** Groups are id lists (`groups[]`); transforms on a group are applied to members.
+- **Array order = z-order.** A group is the set of elements with the same `groupId`; selecting one member selects the whole group, so moves/deletes apply to all members.
+- **Display frame**: vertical boards are the same pitch turned 90° clockwise at render time (`pitchFrame()`); stored coordinates never change, symbols and text stay upright.
+- **Editor code** (`src/features/board/editor/`): `store.ts` (zustand, one store per editor: document, history, selection, tool, view), `interaction.ts` (pointer/gesture state machine), `BoardCanvas.tsx` (SVG, selection handles), `ElementView.tsx` + `PitchView.tsx` (pure rendering, reused for previews and later export), `Palette`, `Toolbar`, `PropertiesPanel`. Editors are full-screen routes (`/board/:id`, `/board/scratch`) outside the app navigation.
 - **History**: snapshot-based undo/redo of the document (structural sharing; max 100 steps; continuous drags commit once on pointer-up).
 - **Simple vs Advanced mode**: one editor; the mode filters toolbars and panels. Data is identical.
 - **Migrations**: `schemaVersion` + `migrateBoardDocument()` in `domain/board`; old documents are upgraded on load, never rejected.
@@ -97,7 +99,7 @@ Stored inside the board document: `animations[]` → `steps[]`. Step 0 is the st
 ## 10. Cross-cutting
 - **Auth**: Supabase email + password; without env variables the app runs in *local preview mode* (no login, banner shown); public sign-ups disabled in the Supabase dashboard (single user). Every query is protected by RLS, so the public anon/publishable key is safe in the frontend. The service-role key is never used in the app or committed.
 - **Env**: `.env.local` (git-ignored) with `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`; `.env.example` committed without values. The GitHub repo is **public**: no personal data, keys or real exercises in the repo.
-- **Validation**: zod on every form, import and API response; Postgres CHECK constraints, enums and `pg_jsonschema` on board documents so the DB never relies on the frontend alone.
+- **Validation**: zod on every form, import and API response; Postgres CHECK constraints, enums and a structural check function on board documents so the DB never relies on the frontend alone.
 - **Errors**: react-query error states, toast for transient errors, inline messages for forms, error boundary per route. Optimistic UI only for reorder.
 - **i18n**: typed dictionary `sr.ts` + `t()` (plain function, typed keys; a locale switch will reload the app); plurals via `Intl.PluralRules('sr-Latn')`; dates via `Intl.DateTimeFormat`. No hard-coded UI strings.
 - **Theme**: CSS variables (light/dark) mapped to Tailwind tokens. Foundation navy/charcoal (`#0F172A`-range), accent pitch green (`#16A34A`-range), neutral greys. Theme follows system by default, switchable in Settings.

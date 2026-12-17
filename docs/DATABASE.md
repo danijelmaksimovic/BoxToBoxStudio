@@ -1,10 +1,11 @@
-# BOX TO BOX – Database v1.1 (legends: migration written in Phase 2; other tables still draft)
+# BOX TO BOX – Database v1.2 (legends + boards migrated; exercise/session tables still draft)
 
 Postgres on Supabase. Applied in Phases 2–5 as migrations in `supabase/migrations/`; this file is the reference and is updated with every migration.
 
 | Migration | Phase | Content |
 |---|---|---|
 | `20261214120000_legends.sql` | 2 | enums `symbol_shape`, `line_style`; tables `legends`, `legend_categories`, `legend_symbols`; RLS; legend RPCs (§8) |
+| `20261217120000_boards.sql` | 3 | enum `pitch_type`; table `boards`; `board_document_is_valid()`; trigger `prepare_board`; real `legend_symbol_usage` |
 
 Migrations are tested locally against Postgres in WASM (PGlite, `supabase/tests/`) with a stub `auth` schema – no Docker needed.
 
@@ -13,7 +14,7 @@ Migrations are tested locally against Postgres in WASM (PGlite, `supabase/tests/
 - Every user-owned table: `owner_id uuid not null default auth.uid() references auth.users on delete cascade`, `created_at timestamptz not null default now()`, `updated_at timestamptz not null default now()` (trigger `set_updated_at`).
 - **Soft delete** (`deleted_at timestamptz`) for legends, symbols, boards, exercises, sessions. Nothing historical is hard-deleted by the app in the MVP.
 - Enums as Postgres enums; free text with length CHECKs; arrays with GIN indexes where filtered.
-- Board documents are JSONB validated by `pg_jsonschema` (schema generated from the zod schema in `src/domain/board`).
+- Board documents are JSONB. The app validates the full document with zod (`src/domain/board/schemas.ts`); the database re-checks structure and limits with the immutable function `board_document_is_valid()` (types of pitch/elements/animations, element kinds, ≤ 500 elements, ≤ 10 animations, ≤ 1 MB). `pg_jsonschema` was dropped: it cannot be tested locally (PGlite) and the structural check covers what the DB must guarantee.
 
 ## 2. Tables
 
@@ -62,14 +63,13 @@ The default legend is `legends.is_default` (one per owner), so `profiles.default
 |---|---|---|
 | id, owner_id, created_at, updated_at, deleted_at | | |
 | title | text 1–120 | |
-| legend_id | uuid → legends on delete set null | legend used by the palette |
-| pitch_type | enum `pitch_type` (full, half, third, penalty, blank) | denormalized from document for lists |
-| document | jsonb not null | see §3, CHECK `jsonb_matches_schema(...)` |
-| schema_version | smallint not null | equals `document.schemaVersion` |
-| symbol_ids | uuid[] not null default '{}' | recomputed on every save; GIN index → "where is this symbol used" |
-| thumbnail_path | text null | Storage `thumbnails/` |
+| legend_id | uuid → legends on delete set null | legend used by the palette; must belong to the same owner (`legend_not_found`) |
+| document | jsonb not null | see §3, CHECK `board_document_is_valid(document)` |
+| pitch_type | enum `pitch_type` (full, half, third, penalty, blank) | **derived** from the document by trigger, for lists |
+| schema_version | smallint | **derived** from `document.schemaVersion` |
+| symbol_ids | uuid[] not null default '{}' | **derived** on every save (symbolRef ids); GIN index → "where is this symbol used" |
 
-Standalone boards (Dashboard "Open Tactical Board") are rows with no exercise.
+Trigger `prepare_board` (before insert/update) validates the document, fills the derived columns and checks the legend owner. No thumbnail column: lists render a live SVG preview from the document (thumbnails/Storage return with export in Phase 7 if needed). Standalone boards (Dashboard "Otvori taktičku tablu") are rows with no exercise.
 
 ### exercise_categories
 `id, owner_id null, system_key text null, name (1–60), sort_order, created_at, updated_at`
@@ -117,18 +117,18 @@ type BoardDocument = {
   pitch: { type: PitchType; lengthM: number; widthM: number;
            orientation: 'horizontal' | 'vertical'; surface: 'grass' | 'plain' }
   elements: BoardElement[]            // array order = z-order
-  groups: { id: string; elementIds: string[] }[]
   animations: Animation[]             // empty until Phase 6
 }
 
-type ElementBase = { id: string; locked?: boolean; groupId?: string }
+type ElementBase = { id: string; locked?: boolean; groupId?: string }   // group = elements sharing groupId (no separate groups list)
 type Appearance = { shape: SymbolShape; fillColor: string; strokeColor: string;
                     lineStyle?: LineStyle; strokeWidth: number; label?: string;
                     number?: number; size: number; svgMarkup?: string; name: string }
 type SymbolRef = { legendId: string; symbolId: string }
 
 type SymbolElement = ElementBase & { kind: 'symbol'; symbolRef: SymbolRef; appearance: Appearance;
-                                     x: number; y: number; rotation: number; scale: number; label?: string }
+                                     x: number; y: number; rotation: number; scale: number;
+                                     label?: string | null; number?: number | null }   // per-element overrides, kept by "Ažuriraj prema legendi"
 type LineElement   = ElementBase & { kind: 'line'; symbolRef?: SymbolRef; appearance?: Appearance;
                                      semantic: 'pass' | 'run' | 'dribble' | 'shot' | 'generic';
                                      path: 'straight' | 'curved' | 'freehand'; points: { x: number; y: number }[];
@@ -186,6 +186,6 @@ All `security invoker` (RLS applies); `execute` granted to `authenticated` only.
 | `delete_legend(p_legend_id)` | soft delete; moves the default to another legend | `last_legend`, `legend_not_found` |
 | `delete_legend_category(p_category_id)` | deletes an empty category | `custom_category_protected`, `category_not_empty` |
 | `reorder_legend_symbols(uuid[])`, `reorder_legend_categories(uuid[])` | sort_order = array position | – |
-| `legend_symbol_usage(uuid[]) → (symbol_id, usage)` | boards/sessions using a symbol; returns 0 until boards exist (Phase 3 replaces it) | – |
+| `legend_symbol_usage(uuid[]) → (symbol_id, usage)` | number of not-deleted boards whose `symbol_ids` contain the symbol (Phase 3; session snapshots are added in Phase 5) | – |
 
 Legend export file (`*.legend.json`): `{ format: "box-to-box.legend", version: 1, exportedAt, legend, categories[{key, name, systemKey, sortOrder}], symbols[{categoryKey, …appearance}] }` – no ids or owner, so it imports into any account. Validated by zod (`legendExportSchema`) with a per-item error list before anything is written.

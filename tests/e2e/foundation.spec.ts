@@ -28,12 +28,10 @@ test('main navigation reaches every module', async ({ page }) => {
     ? [
         ['Treninzi', '/sessions', 'fazi 5'],
         ['Vežbe', '/exercises', 'fazi 4'],
-        ['Tabla', '/board', 'fazi 3'],
       ]
     : [
         ['Treninzi', '/sessions', 'fazi 5'],
         ['Vežbe', '/exercises', 'fazi 4'],
-        ['Taktička tabla', '/board', 'fazi 3'],
       ]
   for (const [label, path, phase] of targets) {
     await nav.getByRole('link', { name: label, exact: true }).click()

@@ -42,8 +42,9 @@ Without `.env.local` the app runs in **local preview mode** (no login, nothing i
 ### Database migrations
 Each phase that changes the database adds a file in `supabase/migrations/`. Apply new files **in name order**, once each:
 1. Supabase dashboard → **SQL Editor → New query**.
-2. Paste the whole content of the migration file (e.g. `20261214120000_legends.sql`) and press **Run**. It must end with "Success. No rows returned".
-3. Nothing else is needed – the app creates the "Default Football Legend" on the first visit of **Legende**.
+2. Paste the whole content of the migration file (e.g. `20261214120000_legends.sql`, then `20261217120000_boards.sql`) and press **Run**. It must end with "Success. No rows returned".
+3. Run each file **only once** – running it again fails with "already exists" and changes nothing.
+4. Nothing else is needed – the app creates the "Default Football Legend" on the first visit of **Legende**.
 
 Migrations are tested locally (`npm run test` runs them in an in-memory Postgres, PGlite), so no Docker or Supabase CLI is required.
 

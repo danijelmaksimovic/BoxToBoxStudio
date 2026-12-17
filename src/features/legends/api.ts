@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { supabase } from '@/lib/supabase'
-import { AppError, toAppError } from '@/lib/errors'
+import { AppError } from '@/lib/errors'
+import { db, run } from '@/lib/db'
 import { defaultLegendPayload, emptyLegendPayload } from '@/domain/legend/defaultLegend'
 import { toLegendExport } from '@/domain/legend/exchange'
 import type { LegendExport, LegendInput, SymbolInput } from '@/domain/legend/schemas'
@@ -97,21 +97,6 @@ const LEGEND_COLUMNS = 'id, name, description, is_default, sort_order, created_a
 
 const byOrder = <T extends { sortOrder: number }>(a: T, b: T) => a.sortOrder - b.sortOrder
 
-function db() {
-  if (!supabase) throw new AppError('errors.noDatabase')
-  return supabase
-}
-
-/** Runs a Supabase call and converts any failure into an AppError. */
-async function run<T>(call: () => PromiseLike<{ data: T; error: unknown }>): Promise<T> {
-  try {
-    const { data, error } = await call()
-    if (error) throw error
-    return data
-  } catch (error) {
-    throw toAppError(error)
-  }
-}
 
 function parse<T>(schema: z.ZodType<T>, data: unknown): T {
   const result = schema.safeParse(data)

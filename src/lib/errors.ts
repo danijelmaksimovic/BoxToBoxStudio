@@ -20,6 +20,7 @@ const DB_ERRORS: Record<string, MessageKey> = {
   category_not_in_legend: 'errors.validation',
   unsupported_format: 'import.wrongFormat',
   unknown_category: 'import.unknownCategory',
+  invalid_board_document: 'errors.validation',
 }
 
 type ErrorLike = { message?: string; code?: string; name?: string }

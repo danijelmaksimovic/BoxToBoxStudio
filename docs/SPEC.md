@@ -34,7 +34,8 @@ UI language: Serbian (Latin script); English prepared, not shipped in MVP.
 - **Elements:** all legend symbols (players, GKs, opponents, opponent GKs, ball, cones, markers, goals, mannequins, ladders, hurdles, custom); drawing tools: straight arrow, dashed arrow, curved arrow, passing line, movement path (freehand), zone (rect/ellipse/polygon), text, numbered step.
 - **Interaction:** place (tap or drag from palette), move, rotate, resize, duplicate, delete, lock, multi-select (marquee / long-press), group/ungroup, bring forward/back, undo/redo, zoom (buttons, wheel, pinch), pan, fit to screen. Properties panel: colour, label, number, line style, arrowheads.
 - **Simple mode:** symbols of Igrači/Protivnici/Golmani/Lopta/Oprema, straight + dashed arrow, text; move/rotate/delete/undo. **Advanced mode:** everything.
-- **Save:** autosave after 1.5 s of inactivity and on leave; title editable; thumbnail generated; reopen restores exactly. "Ažuriraj prema legendi" refreshes symbol appearance from the current legend (with undo).
+- **Save:** autosave after 1.5 s of inactivity, when the app is hidden and on leave (status: Sačuvano / Čuvanje… / Nesačuvano / greška with retry); title editable; lists show a live preview of the board (no stored thumbnail); reopen restores exactly. New boards start vertical on portrait screens.
+- **Probna tabla** (`/board/scratch`): the full editor with the default legend that is never saved – works in local preview mode without a database. "Ažuriraj prema legendi" refreshes symbol appearance from the current legend (with undo).
 
 ## 6. Exercise Library
 - **Fields:** title, category, age group, players min–max, duration, area dimensions, equipment (chips), objective, organization, instructions, coaching points, variations, progressions, notes, tags, board (embedded editor), legend (via board), image attachments (JPEG/PNG/WebP, ≤ 10 MB, multiple).

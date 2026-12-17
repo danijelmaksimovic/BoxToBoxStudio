@@ -26,11 +26,8 @@ export const routes: RouteObject[] = [
             path: 'exercises',
             element: <ModulePlaceholder title="nav.exercises" description="placeholder.exercises" phase={4} />,
           },
-          {
-            path: 'board',
-            element: <ModulePlaceholder title="nav.board" description="placeholder.board" phase={3} />,
-          },
           // feature modules are code-split: loaded on first visit
+          { path: 'board', lazy: async () => ({ Component: (await import('@/features/board/BoardsPage')).BoardsPage }) },
           {
             path: 'legends',
             lazy: async () => ({ Component: (await import('@/features/legends/LegendsPage')).LegendsPage }),
@@ -42,6 +39,15 @@ export const routes: RouteObject[] = [
           { path: 'settings', element: <SettingsPage /> },
           { path: 'more', element: <MorePage /> },
         ],
+      },
+      // full-screen editors (no app navigation)
+      {
+        path: 'board/scratch',
+        lazy: async () => ({ Component: (await import('@/features/board/BoardEditorPage')).ScratchBoardPage }),
+      },
+      {
+        path: 'board/:boardId',
+        lazy: async () => ({ Component: (await import('@/features/board/BoardEditorPage')).BoardEditorPage }),
       },
     ],
   },
