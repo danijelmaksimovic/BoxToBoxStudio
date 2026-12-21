@@ -1,4 +1,4 @@
-# BOX TO BOX – Database v1.2 (legends + boards migrated; exercise/session tables still draft)
+# BOX TO BOX – Database v1.3 (legends, boards and exercises migrated; session tables still draft)
 
 Postgres on Supabase. Applied in Phases 2–5 as migrations in `supabase/migrations/`; this file is the reference and is updated with every migration.
 
@@ -6,8 +6,9 @@ Postgres on Supabase. Applied in Phases 2–5 as migrations in `supabase/migrati
 |---|---|---|
 | `20261214120000_legends.sql` | 2 | enums `symbol_shape`, `line_style`; tables `legends`, `legend_categories`, `legend_symbols`; RLS; legend RPCs (§8) |
 | `20261217120000_boards.sql` | 3 | enum `pitch_type`; table `boards`; `board_document_is_valid()`; trigger `prepare_board`; real `legend_symbol_usage` |
+| `20261221120000_exercises.sql` | 4 | `boards.kind`; tables `exercise_categories` (+ 11 system rows), `exercises`, `exercise_attachments`; triggers; RPCs `create_exercise`, `duplicate_exercise`, `delete_exercise`; Storage bucket `attachments` + policies |
 
-Migrations are tested locally against Postgres in WASM (PGlite, `supabase/tests/`) with a stub `auth` schema – no Docker needed.
+Migrations are tested locally against Postgres in WASM (PGlite, `supabase/tests/`) with stub `auth` and `storage` schemas – no Docker needed.
 
 ## 1. Conventions
 - `id uuid primary key default gen_random_uuid()` – stable, never reused, never derived from names.
@@ -68,30 +69,36 @@ The default legend is `legends.is_default` (one per owner), so `profiles.default
 | pitch_type | enum `pitch_type` (full, half, third, penalty, blank) | **derived** from the document by trigger, for lists |
 | schema_version | smallint | **derived** from `document.schemaVersion` |
 | symbol_ids | uuid[] not null default '{}' | **derived** on every save (symbolRef ids); GIN index → "where is this symbol used" |
+| kind | text `standalone` \| `exercise` (Phase 4) | exercise boards are created by `create_exercise` and hidden from the board list |
 
-Trigger `prepare_board` (before insert/update) validates the document, fills the derived columns and checks the legend owner. No thumbnail column: lists render a live SVG preview from the document (thumbnails/Storage return with export in Phase 7 if needed). Standalone boards (Dashboard "Otvori taktičku tablu") are rows with no exercise.
+Trigger `prepare_board` (before insert/update) validates the document, fills the derived columns and checks the legend owner. No thumbnail column: lists render a live SVG preview from the document (thumbnails/Storage return with export in Phase 7 if needed). Standalone boards (Dashboard "Otvori taktičku tablu") have `kind = 'standalone'`.
 
 ### exercise_categories
-`id, owner_id null, system_key text null, name (1–60), sort_order, created_at, updated_at`
-- `owner_id is null` → system rows (the 11 initial categories), readable by every user, not editable. User categories have `owner_id`.
+`id, owner_id null, system_key text null unique, name (1–60), sort_order, created_at, updated_at`; CHECK: system row ⇔ no owner.
+- `owner_id is null` → the 11 system categories (§6), readable by every signed-in user, not editable. User categories (`owner_id` set) are allowed by the schema; there is no UI for them yet.
+- The app keeps the same list in `SYSTEM_CATEGORIES` (`src/domain/exercise/types.ts`) for the scratch exercise; a DB test checks both match.
 
 ### exercises
 | column | type | notes |
 |---|---|---|
 | id, owner_id, created_at, updated_at, deleted_at | | |
-| title | text 1–120 | |
-| category_id | uuid → exercise_categories on delete restrict | |
-| board_id | uuid not null unique → boards on delete restrict | created together with the exercise (1:1) |
-| age_group | text ≤ 30 | suggestions U7…U19, Seniori; free text allowed |
-| players_min, players_max | smallint 1–60 | CHECK min ≤ max |
-| duration_min | smallint 1–300 | |
-| area_length_m, area_width_m | numeric 1–120 | training area dimensions |
-| equipment | text[] | GIN |
-| objective, organization, instructions, coaching_points, variations, progressions, notes | text ≤ 5 000 each | |
-| tags | text[] | GIN, lower-cased |
+| title | text 1–120 | the board gets the same title |
+| category_id | uuid null → exercise_categories on delete restrict | null = "Bez kategorije"; must be a system category or the owner's (`category_not_found`) |
+| board_id | uuid not null unique → boards on delete restrict | created together with the exercise (1:1); must be the owner's `kind = 'exercise'` board (`board_not_found`) |
+| age_group | text null ≤ 30 | suggestions U7…U19, Seniori; free text allowed |
+| players_min, players_max | smallint null 1–60 | CHECK min ≤ max |
+| duration_min | smallint null 1–300 | |
+| area_length_m, area_width_m | numeric(4,1) null 1–120 | training area dimensions |
+| equipment | text[] not null default '{}' | ≤ 30 items, each trimmed, 1–40 chars (`text_array_is_valid`); GIN |
+| objective, organization, instructions, coaching_points, variations, progressions, notes | text not null default '' ≤ 5 000 each | |
+| tags | text[] not null default '{}' | ≤ 20 items, 1–30 chars; trigger lower-cases, de-duplicates and sorts; GIN |
+
+Trigger `prepare_exercise` normalizes tags and checks board and category ownership. The app validates the same limits with zod (`exerciseFieldsSchema`).
 
 ### exercise_attachments
-`id, owner_id, exercise_id → exercises on delete cascade, storage_path text unique, mime_type (image/jpeg|png|webp), size_bytes int ≤ 10 MB, caption ≤ 200, sort_order, created_at`
+`id, owner_id, exercise_id → exercises on delete cascade, storage_path text unique, mime_type (image/jpeg|png|webp), size_bytes 1 B – 10 MB, caption text not null default '' ≤ 200, sort_order, created_at`
+- `storage_path` = `{owner_id}/{exercise_id}/{uuid}.{jpg|png|webp}`; trigger `prepare_exercise_attachment` checks that the path belongs to this owner and exercise and limits an exercise to 20 images (`attachment_limit`).
+- Clients may update only `caption` and `sort_order`.
 
 ### training_sessions
 `id, owner_id, title (1–120), session_date date, age_group ≤ 30, player_count smallint 1–60 null, objective ≤ 2 000, notes ≤ 5 000, created_at, updated_at, deleted_at`
@@ -159,21 +166,23 @@ Limits: ≤ 500 elements, ≤ 50 steps per animation, ≤ 10 animations per boar
 | Library exercise edited | Sessions unaffected (snapshots). |
 | Library exercise deleted | Soft delete; sessions keep snapshots and show "original obrisan". |
 | Session deleted | Soft delete; items remain until a future purge. |
-| Attachment deleted | Row deleted + Storage object removed, unless another exercise (duplicate) or session snapshot still references the path (checked before removal). |
+| Exercise duplicated | `duplicate_exercise` copies the exercise and its board; the app then copies every image file to the new exercise folder and registers it, so no two rows share a file. |
+| Attachment deleted | Row deleted, then the Storage object is removed (each file belongs to exactly one row). |
+| Exercise deleted | `delete_exercise` soft-deletes the exercise and its board together; attachments stay until a future purge. |
 
 ## 5. Row Level Security
 - Enabled on **every** table; no table is accessible to `anon`.
 - Owner tables: `select/insert/update/delete using (owner_id = auth.uid()) with check (owner_id = auth.uid())`.
 - `exercise_categories`, system rows: `select using (owner_id is null or owner_id = auth.uid())`; write only own rows.
 - Cross-row checks (e.g. a symbol's category belongs to the same legend, a session item's source exercise belongs to the same owner) enforced by FK + trigger, not only by the UI.
-- Storage buckets `attachments` and `thumbnails` are **private**; object path `{owner_id}/{…}`; policies require the first path segment to equal `auth.uid()`; files served via signed URLs.
+- Storage bucket `attachments` (created by the Phase 4 migration) is **private**, 10 MB per file, JPEG/PNG/WebP only; object path `{owner_id}/{exercise_id}/{file}`; select/insert/update/delete policies on `storage.objects` require the first folder to equal `auth.uid()`; images are shown through signed URLs (1 hour). No `thumbnails` bucket – previews are rendered live.
 
 ## 6. Seeding
 - Global (migration): 11 system exercise categories (warm_up, technical, tactical, rondo, possession, finishing, attacking, defending, transitions, set_pieces, physical).
 - Per user (on first visit of Legende, idempotent RPC `bootstrap_legends(payload)` with an advisory lock): "Default Football Legend" with the 9 categories and 19 default symbols, owned by the user so it can be edited. The payload is built by the app (`src/domain/legend/defaultLegend.ts`) and checked by the DB constraints.
 
 ## 7. Indexes
-`owner_id` on all owner tables; `(owner_id, updated_at desc)` for dashboard lists; GIN on `boards.symbol_ids`, `exercises.tags`, `exercises.equipment`; `session_exercises(session_id, position)`; trigram/`unaccent` search on `exercises.title` (so "cucanje" finds "čučanje") – added in Phase 4.
+`owner_id` on all owner tables; `(owner_id, updated_at desc)` for dashboard lists; GIN on `boards.symbol_ids`, `exercises.tags`, `exercises.equipment`; `session_exercises(session_id, position)`; `exercise_attachments(exercise_id, sort_order)`. Exercise search runs in the app over the loaded library (title + tags, diacritics-insensitive, `normalizeText`), so no trigram/`unaccent` index is needed for the MVP.
 
 ## 8. Legend functions (Phase 2)
 All `security invoker` (RLS applies); `execute` granted to `authenticated` only. Business errors are raised as exception messages that the app maps to Serbian texts (`src/lib/errors.ts`).
@@ -189,3 +198,12 @@ All `security invoker` (RLS applies); `execute` granted to `authenticated` only.
 | `legend_symbol_usage(uuid[]) → (symbol_id, usage)` | number of not-deleted boards whose `symbol_ids` contain the symbol (Phase 3; session snapshots are added in Phase 5) | – |
 
 Legend export file (`*.legend.json`): `{ format: "box-to-box.legend", version: 1, exportedAt, legend, categories[{key, name, systemKey, sortOrder}], symbols[{categoryKey, …appearance}] }` – no ids or owner, so it imports into any account. Validated by zod (`legendExportSchema`) with a per-item error list before anything is written.
+
+## 9. Exercise functions (Phase 4)
+All `security invoker` (RLS applies); `execute` granted to `authenticated` only.
+
+| Function | Purpose | Errors |
+|---|---|---|
+| `create_exercise(title, category_id, legend_id, document) → uuid` | creates the exercise board (`kind = 'exercise'`) and the exercise in one transaction | `legend_not_found`, `category_not_found`, `invalid_board_document` |
+| `duplicate_exercise(id, title) → uuid` | copies the exercise fields and its board | `exercise_not_found` |
+| `delete_exercise(id)` | soft-deletes the exercise and its board | `exercise_not_found` |

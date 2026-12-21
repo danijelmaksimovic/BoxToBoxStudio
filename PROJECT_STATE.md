@@ -6,15 +6,15 @@
 **Rules:** one phase at a time; next phase only after the owner's explicit approval. Communication in Serbian, code/identifiers in English.
 
 ## Current phase
-**Phase 3 – Tactical Board: approved by owner 2026-12-17, merged into `main` and pushed.**
-The owner must apply `supabase/migrations/20261217120000_boards.sql` in the Supabase SQL Editor before boards can be saved. Phase 4 (Exercise Library) not started – requires explicit approval.
+**Phase 4 – Exercise Library: implemented on branch `phase-4`, waiting for owner review and approval.**
+The owner must apply `supabase/migrations/20261221120000_exercises.sql` in the Supabase SQL Editor before exercises can be used. Phase 5 not started.
 
 ## Phases
 - [x] Phase 0 – Architecture, schema, documentation, environment (approved 2026-12-14)
 - [x] Phase 1 – Foundation & UI (approved 2026-12-14)
 - [x] Phase 2 – Custom Legend Builder (approved 2026-12-14)
 - [x] Phase 3 – Tactical Board (approved 2026-12-17)
-- [ ] Phase 4 – Exercise Library
+- [ ] Phase 4 – Exercise Library (done, awaiting approval)
 - [ ] Phase 5 – Training Planner
 - [ ] Phase 6 – Animation System
 - [ ] Phase 7 – Export & PWA improvements
@@ -68,19 +68,29 @@ The owner must apply `supabase/migrations/20261217120000_boards.sql` in the Supa
 - `/board` list with live previews; `/board/:id` editor with autosave; `/board/scratch` unsaved board (works in local preview mode).
 - Tests: 74 Vitest, 29 Playwright e2e (3 device profiles; new board.spec.ts).
 
+## Completed in Phase 4
+- Migration `20261221120000_exercises.sql` + 6 DB tests (create with board, field checks and tag normalization, duplicate/delete, RLS, attachment paths and Storage policies, categories match the app).
+- Exercise domain `src/domain/exercise` (schema, search/filters/sort) + 6 unit tests.
+- `/exercises` library (search, filters, sort, previews, duplicate, delete), `/exercises/:id` editor (board + Opis/Organizacija/Prilozi, autosave, image attachments), `/exercises/scratch` (no database).
+- `BoardEditor` panels/tabs, generic `useAutosave`; board list shows standalone boards only; dashboard recent exercises/boards.
+- Tests: 89 Vitest (incl. exercise UI with mocked API), 32 Playwright e2e (new exercise.spec.ts).
+
 ## Blockers / owner actions
-- Phase 2 migration applied and Legende tested by the owner (2026-12-17).
-- **Apply the Phase 3 migration** (`20261217120000_boards.sql`) in Supabase SQL Editor, then test boards with the real account.
-- ~~Supabase project + user + `.env.local`~~ – done 2026-12-14: publishable key, auth healthy, public sign-up disabled, email provider on (verified). Owner to confirm a successful login with the real account. Cloudflare env variables for production still to be set by owner.
+- Phase 2 and Phase 3 migrations applied (boards verified 2026-12-21: table exists, anon denied). Cloudflare env variables set, production connects to the database (owner, 2026-12-21).
+- **Apply the Phase 4 migration** (`20261221120000_exercises.sql`) in Supabase SQL Editor, then test exercises and image upload with the real account.
+- ~~Supabase project + user + `.env.local`~~ – done 2026-12-14: publishable key, auth healthy, public sign-up disabled, email provider on (verified). Owner logs in with the real account; production on Cloudflare connects to the database (2026-12-21).
 - ~~Cloudflare Pages project connected to the repo~~ – done 2026-12-14, production build from `main` succeeds (owner confirmed). Real-device install check still pending.
 
 ## Known issues / limitations
 - Login with the real Supabase project: redirect to /login and the wrong-credentials message verified locally; successful login is confirmed by the owner (Claude does not enter real passwords).
-- Main JS bundle 691 kB (203 kB gzip) → Vite size warning. Legends and board are lazy chunks; the main chunk is React, router, Supabase, zod and react-query (needed on every page). Acceptable for the < 3 s target; revisit in Phase 8.
-- Symbol usage counts boards only; session snapshots are added in Phase 5.
+- Main JS bundle 693 kB (204 kB gzip) → Vite size warning. Dashboard, legends, boards and exercises are lazy chunks; the main chunk is React, router, Supabase, zod and react-query. Acceptable for the < 3 s target; revisit in Phase 8.
+- Symbol usage counts boards only (including exercise boards); session snapshots are added in Phase 5.
+- Exercise list and dashboard load each board document for the previews; fine for a personal library (hundreds of exercises), revisit if it grows large.
+- Image upload, signed links and duplicate-with-images are tested against mocks and the DB policies, not against the real Storage – please test with the real account.
+- Images are uploaded as they are (no resizing); large photos take longer on mobile data.
 - Pinch-zoom and touch drag are covered by code and manual checks only (Playwright emulates taps, not multi-touch); please test on iPhone and Android.
 - Default legend symbols are 2 m wide, so on a full pitch on a phone they are small; zoom in, use half/third pitch, or enlarge symbols in the legend / with "Veličina".
 - Service worker registers in Playwright Chromium; the Claude in-app browser pane refuses SW registration (pane limitation). Real-device install (iPhone, Android) to be checked after deployment.
 
 ## Next approved task
-None. Phase 4 (Exercise Library) starts only after the owner's explicit approval.
+None. Phase 5 (Training Planner) starts only after the owner's explicit approval of Phase 4.

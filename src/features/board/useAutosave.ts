@@ -1,44 +1,58 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { BoardDocument } from '@/domain/board/types'
-import { saveBoard } from './api'
 import type { EditorStore } from './editor/store'
 
-export type SaveState = 'saved' | 'pending' | 'saving' | 'error'
-type Snapshot = { doc: BoardDocument; title: string; legendId: string | null }
+export type SaveState = 'saved' | 'pending' | 'saving' | 'error' | 'invalid'
+type Snapshot<T> = { doc: BoardDocument; data: T }
+
+/**
+ * Persists a snapshot and returns the data that is now stored: normally `next.data`; `prev.data`
+ * when the form is invalid and only the board could be saved (shown as "Proveri polja").
+ */
+export type SaveFn<T> = (next: Snapshot<T>, prev: Snapshot<T>) => Promise<T>
 
 const AUTOSAVE_MS = 1500
 
 /**
- * Saves the board 1.5 s after the last change (never in the middle of a drag), when the page is hidden
- * or left, and on unmount. Returns the state for the status indicator and a manual retry.
+ * Saves the board document plus related data (title, legend, exercise form…) 1.5 s after the last
+ * change (never in the middle of a drag), when the page is hidden or left, and on unmount.
+ * `data` must be a new object only when it changed (React state). Returns the state for the
+ * status indicator and a manual retry.
  */
-export function useAutosave(boardId: string, store: EditorStore, title: string, legendId: string | null, fallbackTitle: string) {
+export function useAutosave<T>(store: EditorStore, data: T, save: SaveFn<T>) {
   const [state, setState] = useState<SaveState>('saved')
-  const [initial] = useState<Snapshot>(() => ({ doc: store.getState().doc, title, legendId }))
-  const latest = useRef<Snapshot>(initial)
-  const saved = useRef<Snapshot>(initial)
+  const [initial] = useState<Snapshot<T>>(() => ({ doc: store.getState().doc, data }))
+  const latest = useRef<Snapshot<T>>(initial)
+  const saved = useRef<Snapshot<T>>(initial)
+  const saveRef = useRef(save)
   const timer = useRef<number | null>(null)
   const running = useRef<Promise<void> | null>(null)
+
+  useEffect(() => {
+    saveRef.current = save
+  }, [save])
 
   const flush = useCallback(async (): Promise<void> => {
     if (timer.current !== null) window.clearTimeout(timer.current)
     timer.current = null
     while (running.current) await running.current
     const snap = latest.current
-    const s = saved.current
-    if (snap.doc === s.doc && snap.title === s.title && snap.legendId === s.legendId) return
+    const prev = saved.current
+    if (snap.doc === prev.doc && snap.data === prev.data) return
     setState('saving')
-    running.current = saveBoard(boardId, { title: snap.title.trim() || fallbackTitle, legendId: snap.legendId, document: snap.doc })
-      .then(() => {
-        saved.current = snap
-        setState(latest.current === snap ? 'saved' : 'pending')
+    running.current = saveRef
+      .current(snap, prev)
+      .then((stored) => {
+        saved.current = { doc: snap.doc, data: stored }
+        if (stored !== snap.data) setState('invalid')
+        else setState(latest.current === snap ? 'saved' : 'pending')
       })
       .catch(() => setState('error'))
       .finally(() => {
         running.current = null
       })
     return running.current
-  }, [boardId, fallbackTitle])
+  }, [])
 
   const schedule = useCallback(() => {
     setState('pending')
@@ -57,19 +71,17 @@ export function useAutosave(boardId: string, store: EditorStore, title: string, 
   )
 
   useEffect(() => {
-    if (title === latest.current.title && legendId === latest.current.legendId) return
-    latest.current = { ...latest.current, title, legendId }
+    if (data === latest.current.data) return
+    latest.current = { ...latest.current, data }
     schedule()
-  }, [title, legendId, schedule])
+  }, [data, schedule])
 
   useEffect(() => {
     const hide = () => {
       if (document.visibilityState === 'hidden') void flush()
     }
     const beforeUnload = (e: BeforeUnloadEvent) => {
-      const s = saved.current
-      const l = latest.current
-      if (l.doc !== s.doc || l.title !== s.title || l.legendId !== s.legendId) {
+      if (latest.current.doc !== saved.current.doc || latest.current.data !== saved.current.data) {
         void flush()
         e.preventDefault()
       }

@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { ArrowLeft, Maximize, Minus, Plus, Redo2, RefreshCw, SlidersHorizontal, Undo2 } from 'lucide-react'
 import { t } from '@/i18n'
 import { cn } from '@/lib/cn'
+import { useMediaQuery } from '@/lib/useMediaQuery'
 import { outdatedElementIds, refreshFromLegend, setPitch } from '@/domain/board/document'
 import { pitchFrame } from '@/domain/board/geometry'
 import { PITCH_TYPES, type Pitch } from '@/domain/board/types'
@@ -19,6 +20,9 @@ import { PropertiesPanel, SelectionActions } from './PropertiesPanel'
 import { EditorContext, useEditor, useEditorStore, type EditorStore } from './store'
 import { ToolHint, Toolbar } from './Toolbar'
 
+/** Extra content next to the board (exercise form): a tab beside the board on phones, a side panel on desktop. */
+export type EditorPanel = { id: string; label: string; content: ReactNode }
+
 type BoardEditorProps = {
   store: EditorStore
   title: string
@@ -32,6 +36,8 @@ type BoardEditorProps = {
   backTo: string
   note?: string
   menuItems?: MenuItem[]
+  titleLabel?: string
+  panels?: EditorPanel[]
 }
 
 export function BoardEditor(props: BoardEditorProps) {
@@ -80,7 +86,51 @@ function useShortcuts(store: EditorStore) {
   }, [store])
 }
 
-function EditorLayout({ store, title, onTitleChange, legend, legends, legendId, onLegendChange, status, backTo, note, menuItems = [] }: BoardEditorProps) {
+const BOARD_TAB = 'board'
+const PROPS_TAB = 'props'
+
+/** Which panel is open: on phones board or a panel; on desktop a panel or the element properties (opened while something is selected). */
+function usePanelTabs(store: EditorStore, panels: EditorPanel[] | undefined) {
+  const [mobileTab, setMobileTab] = useState(BOARD_TAB)
+  const [sideTab, setSideTabState] = useState(panels?.[0]?.id ?? PROPS_TAB)
+  const lastPanel = useRef(sideTab)
+  const setSideTab = (id: string) => {
+    if (id !== PROPS_TAB) lastPanel.current = id
+    setSideTabState(id)
+  }
+  useEffect(() => {
+    if (!panels?.length) return
+    return store.subscribe((state, prev) => {
+      if (state.selection.length && !prev.selection.length) setSideTabState(PROPS_TAB)
+      else if (!state.selection.length && prev.selection.length) setSideTabState((tab) => (tab === PROPS_TAB ? lastPanel.current : tab))
+    })
+  }, [store, panels?.length])
+  return { mobileTab, setMobileTab, sideTab, setSideTab }
+}
+
+function Tabs({ tabs, active, onSelect, className }: { tabs: { id: string; label: string }[]; active: string; onSelect: (id: string) => void; className?: string }) {
+  return (
+    <div role="tablist" className={cn('flex shrink-0 gap-1 overflow-x-auto border-b border-border bg-surface px-2', className)}>
+      {tabs.map((tab) => (
+        <button
+          key={tab.id}
+          type="button"
+          role="tab"
+          aria-selected={active === tab.id}
+          onClick={() => onSelect(tab.id)}
+          className={cn(
+            'h-11 shrink-0 border-b-2 px-3 text-sm',
+            active === tab.id ? 'border-accent font-semibold text-accent' : 'border-transparent text-muted hover:text-text',
+          )}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function EditorLayout({ store, title, onTitleChange, legend, legends, legendId, onLegendChange, status, backTo, note, menuItems = [], titleLabel, panels }: BoardEditorProps) {
   const canUndo = useEditor((s) => s.past.length > 0)
   const canRedo = useEditor((s) => s.future.length > 0)
   const mode = useEditor((s) => s.mode)
@@ -91,6 +141,9 @@ function EditorLayout({ store, title, onTitleChange, legend, legends, legendId, 
   const [propsOpen, setPropsOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const frame = useMemo(() => pitchFrame(pitch), [pitch])
+  const isDesktop = useMediaQuery('(min-width: 1024px)')
+  const { mobileTab, setMobileTab, sideTab, setSideTab } = usePanelTabs(store, panels)
+  const mobilePanel = panels && !isDesktop ? panels.find((p) => p.id === mobileTab) : undefined
   useShortcuts(store)
 
   const outdated = useMemo(() => (legend ? outdatedElementIds({ ...store.getState().doc, elements }, legend).length : 0), [elements, legend, store])
@@ -120,7 +173,7 @@ function EditorLayout({ store, title, onTitleChange, legend, legends, legendId, 
         </Link>
         {onTitleChange ? (
           <input
-            aria-label={t('board.titleLabel')}
+            aria-label={titleLabel ?? t('board.titleLabel')}
             value={title}
             maxLength={120}
             onChange={(e) => onTitleChange(e.target.value)}
@@ -152,6 +205,13 @@ function EditorLayout({ store, title, onTitleChange, legend, legends, legendId, 
         />
       </header>
 
+      {panels && !isDesktop && (
+        <Tabs
+          tabs={[{ id: BOARD_TAB, label: t('exercises.tabs.board') }, ...panels]}
+          active={mobileTab}
+          onSelect={setMobileTab}
+        />
+      )}
       {note && <div role="note" className="shrink-0 border-b border-border bg-surface-2 px-4 py-1.5 text-center text-xs text-muted">{note}</div>}
       {outdated > 0 && (
         <div role="status" className="flex shrink-0 items-center justify-center gap-3 border-b border-border bg-warning/15 px-3 py-1.5 text-sm">
@@ -171,7 +231,7 @@ function EditorLayout({ store, title, onTitleChange, legend, legends, legendId, 
         </div>
       )}
 
-      <div className="flex min-h-0 flex-1">
+      <div className="relative flex min-h-0 flex-1">
         <aside aria-label={t('board.symbols')} className="hidden w-64 shrink-0 overflow-y-auto border-r border-border bg-surface lg:block">
           <Palette legend={legend} />
         </aside>
@@ -195,12 +255,28 @@ function EditorLayout({ store, title, onTitleChange, legend, legends, legendId, 
             <IconButton label={t('board.fit')} icon={<Maximize className="size-5" />} onClick={() => s.fit()} />
           </div>
         </div>
-        <aside aria-label={t('board.properties')} className="hidden w-72 shrink-0 overflow-y-auto border-l border-border bg-surface lg:block">
-          <PropertiesPanel />
-        </aside>
+        {panels ? (
+          isDesktop && (
+            <aside className="flex w-[26rem] shrink-0 flex-col border-l border-border bg-surface xl:w-[30rem]">
+              <Tabs tabs={[...panels, { id: PROPS_TAB, label: t('exercises.tabs.properties') }]} active={sideTab} onSelect={setSideTab} />
+              <div role="tabpanel" className="min-h-0 flex-1 overflow-y-auto p-4">
+                {sideTab === PROPS_TAB ? <PropertiesPanel /> : panels.find((p) => p.id === sideTab)?.content}
+              </div>
+            </aside>
+          )
+        ) : (
+          <aside aria-label={t('board.properties')} className="hidden w-72 shrink-0 overflow-y-auto border-l border-border bg-surface lg:block">
+            <PropertiesPanel />
+          </aside>
+        )}
+        {mobilePanel && (
+          <div role="tabpanel" className="absolute inset-0 z-20 overflow-y-auto bg-bg p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+            {mobilePanel.content}
+          </div>
+        )}
       </div>
 
-      <div className="shrink-0 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:flex lg:justify-center">
+      <div className={cn('shrink-0 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:flex lg:justify-center', mobilePanel && 'hidden')}>
         <Toolbar onSymbols={() => setPaletteOpen(true)} />
       </div>
 

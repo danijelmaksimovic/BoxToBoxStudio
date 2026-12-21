@@ -21,6 +21,10 @@ const DB_ERRORS: Record<string, MessageKey> = {
   unsupported_format: 'import.wrongFormat',
   unknown_category: 'import.unknownCategory',
   invalid_board_document: 'errors.validation',
+  board_not_found: 'errors.notFound',
+  exercise_not_found: 'errors.notFound',
+  attachment_limit: 'errors.attachmentLimit',
+  invalid_attachment_path: 'errors.validation',
 }
 
 type ErrorLike = { message?: string; code?: string; name?: string }

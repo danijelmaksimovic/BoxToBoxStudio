@@ -1,5 +1,15 @@
 # BOX TO BOX – Changelog
 
+## 2026-12-21 – Phase 4: Exercise Library
+- Migration `20261221120000_exercises.sql`: `boards.kind`, `exercise_categories` (11 system categories), `exercises`, `exercise_attachments`, ownership/normalization triggers, RPCs `create_exercise` / `duplicate_exercise` / `delete_exercise`, private Storage bucket `attachments` with owner-folder policies. 6 PGlite DB tests (stub `storage` schema added to the harness).
+- Exercise domain (`src/domain/exercise`): types, zod schema mirroring the DB checks, diacritics-insensitive search, filters, sorting (+ unit tests).
+- Library `/exercises`: search, filters (category, age, players, duration range, equipment), sort, cards with board preview; duplicate and delete.
+- Exercise editor `/exercises/:id`: embedded board editor + form (Opis, Organizacija, Prilozi), live validation, autosave, image attachments (JPEG/PNG/WebP ≤ 10 MB, ≤ 20 per exercise) with captions; duplicate (copies images) and delete.
+- "Probna vežba" (`/exercises/scratch`) works without a database.
+- Dashboard shows the 5 newest exercises and 5 last edited boards; the dashboard is now a lazy chunk.
+- Board list shows only standalone boards. `useAutosave` is generic; `SaveStatus` has an "invalid form" state.
+- Deviations from the Phase 0 draft: search runs in the app instead of a trigram/`unaccent` index; duplicating copies image files instead of sharing them; no custom exercise categories UI yet; category is optional.
+
 ## 2026-12-17 – Phase 3: Tactical Board (approved)
 - Migration `20261217120000_boards.sql`: `boards` table (JSONB document, derived pitch_type/schema_version/symbol_ids, legend owner check, RLS), `board_document_is_valid()`, real `legend_symbol_usage` (legend symbol delete now warns with the number of boards).
 - Board document model in `src/domain/board` (types, zod schema + migrate, operations: add/update/remove, duplicate, z-order, groups, refresh from legend; geometry: frames, boxes, rotation, path simplification/smoothing).

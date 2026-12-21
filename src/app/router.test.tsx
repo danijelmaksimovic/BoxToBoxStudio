@@ -19,9 +19,9 @@ function renderAt(path: string) {
 }
 
 describe('app routes (local preview mode, no Supabase)', () => {
-  it('renders the dashboard with quick actions', () => {
+  it('renders the dashboard with quick actions', async () => {
     renderAt('/')
-    expect(screen.getByRole('heading', { level: 1, name: 'Početna' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Početna' })).toBeInTheDocument()
     for (const label of ['Novi trening', 'Nova vežba', 'Otvori taktičku tablu', 'Biblioteka vežbi', 'Upravljaj legendama']) {
       expect(screen.getByRole('link', { name: label })).toBeInTheDocument()
     }
@@ -30,7 +30,7 @@ describe('app routes (local preview mode, no Supabase)', () => {
 
   it('navigates via the sidebar', async () => {
     const router = renderAt('/')
-    const [sidebar] = screen.getAllByRole('navigation', { name: 'Glavna navigacija' })
+    const [sidebar] = await screen.findAllByRole('navigation', { name: 'Glavna navigacija' })
     await userEvent.click(within(sidebar!).getByRole('link', { name: 'Legende' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/legends'))
     expect(await screen.findByText('Potrebna je baza podataka')).toBeInTheDocument()
@@ -50,8 +50,8 @@ describe('app routes (local preview mode, no Supabase)', () => {
     expect(screen.getByRole('heading', { name: 'Stranica ne postoji' })).toBeInTheDocument()
   })
 
-  it('redirects /login to the dashboard when no login is required', () => {
+  it('redirects /login to the dashboard when no login is required', async () => {
     const router = renderAt('/login')
-    expect(router.state.location.pathname).toBe('/')
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
   })
 })

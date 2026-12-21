@@ -24,19 +24,15 @@ test('dashboard loads with branding and no console errors', async ({ page }) => 
 test('main navigation reaches every module', async ({ page }) => {
   await page.goto('/')
   const nav = page.getByRole('navigation', { name: 'Glavna navigacija' }).locator('visible=true')
-  const targets: [string, string, string][] = isMobile(page)
-    ? [
-        ['Treninzi', '/sessions', 'fazi 5'],
-        ['Vežbe', '/exercises', 'fazi 4'],
-      ]
-    : [
-        ['Treninzi', '/sessions', 'fazi 5'],
-        ['Vežbe', '/exercises', 'fazi 4'],
-      ]
-  for (const [label, path, phase] of targets) {
+  const targets: [string, string, string][] = [
+    ['Treninzi', '/sessions', 'Ovaj modul se razvija u fazi 5.'],
+    ['Vežbe', '/exercises', 'Potrebna je baza podataka'],
+    ['Početna', '/', 'Prvi koraci'],
+  ]
+  for (const [label, path, text] of targets) {
     await nav.getByRole('link', { name: label, exact: true }).click()
     await expect(page).toHaveURL(path)
-    await expect(page.getByText(`Ovaj modul se razvija u ${phase}.`)).toBeVisible()
+    await expect(page.getByText(text)).toBeVisible()
   }
 })
 
@@ -69,7 +65,7 @@ test('dark theme is applied and survives a reload', async ({ page }) => {
 
 test('deep links and unknown routes work', async ({ page }) => {
   await page.goto('/exercises')
-  await expect(page.getByRole('heading', { level: 1, name: 'Vežbe' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Biblioteka vežbi' })).toBeVisible()
   await page.goto('/nepostojeca-stranica')
   await expect(page.getByRole('heading', { name: 'Stranica ne postoji' })).toBeVisible()
 })

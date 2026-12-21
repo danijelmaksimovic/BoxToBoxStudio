@@ -15,7 +15,7 @@ UI language: Serbian (Latin script); English prepared, not shipped in MVP.
 - Navigation: desktop sidebar (Početna, Treninzi, Vežbe, Taktička tabla, Legende, Podešavanja); mobile bottom bar (Početna, Treninzi, Vežbe, Tabla, Više).
 
 ## 3. Dashboard
-- Sections: recent training sessions, recently created exercises, recently edited boards (5 each, thumbnails where available).
+- Sections: recent training sessions, recently created exercises, recently edited boards (5 each, with a small board preview). Exercises and boards are shown since Phase 4.
 - Quick actions: Novi trening, Nova vežba, Otvori taktičku tablu, Biblioteka vežbi, Upravljaj legendama.
 - Empty state for first use explains the three first steps (legend → exercise → training).
 
@@ -39,9 +39,12 @@ UI language: Serbian (Latin script); English prepared, not shipped in MVP.
 
 ## 6. Exercise Library
 - **Fields:** title, category, age group, players min–max, duration, area dimensions, equipment (chips), objective, organization, instructions, coaching points, variations, progressions, notes, tags, board (embedded editor), legend (via board), image attachments (JPEG/PNG/WebP, ≤ 10 MB, multiple).
-- **Actions:** create (board created automatically), edit, duplicate (copies board and attachments references), delete (soft, confirmation; sessions unaffected).
+- **Actions:** create (board created automatically), edit with autosave (the board is saved even while a form field is invalid; the form waits until it is valid – status "Proveri polja"), duplicate (copies board and image files), delete (soft, confirmation; sessions unaffected).
 - **Find:** text search (title, tags; diacritics-insensitive), filters: category, age group, player count, duration range, equipment; sort: recently edited, name, duration.
-- **Editor layout:** desktop – board left, form right; mobile – tabs (Tabla / Opis / Organizacija / Prilozi).
+- **Editor layout:** desktop – palette, board, and a side panel with tabs Opis / Organizacija / Prilozi / Svojstva (Svojstva opens while a board element is selected); mobile – tabs (Tabla / Opis / Organizacija / Prilozi). Tabs: Opis = category, age, objective, instructions, coaching points, variations, progressions, tags, notes; Organizacija = players, duration, area, equipment, organization.
+- **Search state** (text, filters, sort) is kept in the address, so it survives opening an exercise and going back.
+- **Probna vežba** (`/exercises/scratch`): the full exercise editor that is never saved (no images) – works in local preview mode.
+- Custom exercise categories: allowed by the database, no UI yet (later phase if needed).
 
 ## 7. Training Planner
 - **Session fields:** title, date, age group, player count, objective, notes, ordered exercises; total duration shown live.

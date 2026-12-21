@@ -1,6 +1,13 @@
 import { Link } from 'react-router'
 import { BookOpen, CalendarDays, CalendarPlus, Layers, PlusSquare, Shapes } from 'lucide-react'
 import { t, type MessageKey } from '@/i18n'
+import { useAuth } from '@/app/auth/useAuth'
+import type { BoardDocument } from '@/domain/board/types'
+import { BoardPreview } from '@/features/board/editor/BoardCanvas'
+import { useBoards } from '@/features/board/queries'
+import { exerciseMeta } from '@/features/exercises/meta'
+import { useExercises } from '@/features/exercises/queries'
+import { Spinner } from '@/ui/Spinner'
 import { Card } from '@/ui/Card'
 import { EmptyState } from '@/ui/EmptyState'
 import { PageHeader } from '@/ui/PageHeader'
@@ -13,15 +20,72 @@ const QUICK_ACTIONS: { to: string; label: MessageKey; icon: typeof Layers; prima
   { to: '/legends', label: 'dashboard.manageLegends', icon: Shapes },
 ]
 
-const RECENT: { title: MessageKey; empty: MessageKey; icon: typeof Layers }[] = [
-  { title: 'dashboard.recentSessions', empty: 'dashboard.emptySessions', icon: CalendarDays },
-  { title: 'dashboard.recentExercises', empty: 'dashboard.emptyExercises', icon: BookOpen },
-  { title: 'dashboard.recentBoards', empty: 'dashboard.emptyBoards', icon: Layers },
-]
+type RecentItem = { id: string; to: string; title: string; detail: string; board: BoardDocument | null }
+
+function RecentCard({ title, empty, icon: Icon, items, pending }: { title: MessageKey; empty: MessageKey; icon: typeof Layers; items?: RecentItem[]; pending?: boolean }) {
+  return (
+    <Card className="flex flex-col">
+      <h2 className="border-b border-border px-4 py-3 font-semibold">{t(title)}</h2>
+      {pending ? (
+        <div className="p-6">
+          <Spinner />
+        </div>
+      ) : items?.length ? (
+        <ul className="flex flex-col p-2">
+          {items.map((item) => (
+            <li key={item.id}>
+              <Link to={item.to} className="flex items-center gap-3 rounded-lg p-2 hover:bg-surface-2">
+                <span className="w-16 shrink-0 overflow-hidden rounded-md bg-surface-2">
+                  {item.board ? <BoardPreview document={item.board} className="aspect-[3/2] w-full" /> : <span className="block aspect-[3/2]" />}
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-medium">{item.title}</span>
+                  {item.detail && <span className="block truncate text-xs text-muted">{item.detail}</span>}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <EmptyState icon={<Icon className="size-8" aria-hidden="true" />} title={t(empty)} />
+      )}
+    </Card>
+  )
+}
+
+const RECENT_COUNT = 5
+
+function RecentFromDatabase() {
+  const exercises = useExercises()
+  const boards = useBoards()
+  const newest = [...(exercises.data ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, RECENT_COUNT)
+  return (
+    <>
+      <RecentCard
+        title="dashboard.recentExercises"
+        empty="dashboard.emptyExercises"
+        icon={BookOpen}
+        pending={exercises.isPending}
+        items={newest.map((e) => {
+          const { duration, players } = exerciseMeta(e)
+          return { id: e.id, to: `/exercises/${e.id}`, title: e.title, detail: [duration, players].filter(Boolean).join(' · '), board: e.board }
+        })}
+      />
+      <RecentCard
+        title="dashboard.recentBoards"
+        empty="dashboard.emptyBoards"
+        icon={Layers}
+        pending={boards.isPending}
+        items={(boards.data ?? []).slice(0, RECENT_COUNT).map((b) => ({ id: b.id, to: `/board/${b.id}`, title: b.title, detail: '', board: b.document }))}
+      />
+    </>
+  )
+}
 
 const STEPS: MessageKey[] = ['dashboard.stepLegend', 'dashboard.stepExercise', 'dashboard.stepSession']
 
 export function DashboardPage() {
+  const { status } = useAuth()
   return (
     <>
       <PageHeader title={t('dashboard.title')} subtitle={t('dashboard.subtitle')} />
@@ -50,12 +114,15 @@ export function DashboardPage() {
       </section>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        {RECENT.map(({ title, empty, icon: Icon }) => (
-          <Card key={title} className="flex flex-col">
-            <h2 className="border-b border-border px-4 py-3 font-semibold">{t(title)}</h2>
-            <EmptyState icon={<Icon className="size-8" aria-hidden="true" />} title={t(empty)} />
-          </Card>
-        ))}
+        <RecentCard title="dashboard.recentSessions" empty="dashboard.emptySessions" icon={CalendarDays} />
+        {status === 'local' ? (
+          <>
+            <RecentCard title="dashboard.recentExercises" empty="dashboard.emptyExercises" icon={BookOpen} />
+            <RecentCard title="dashboard.recentBoards" empty="dashboard.emptyBoards" icon={Layers} />
+          </>
+        ) : (
+          <RecentFromDatabase />
+        )}
       </div>
 
       <Card className="mt-4 p-5">

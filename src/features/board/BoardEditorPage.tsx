@@ -1,9 +1,8 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { AlertCircle, Check, Loader2, Trash2 } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import { t } from '@/i18n'
-import { cn } from '@/lib/cn'
 import { defaultLegendPayload } from '@/domain/legend/defaultLegend'
 import { payloadToDetail } from '@/domain/legend/local'
 import type { BoardSummary } from '@/domain/board/types'
@@ -16,27 +15,10 @@ import { Spinner } from '@/ui/Spinner'
 import { BoardEditor } from './editor/BoardEditor'
 import { createEditorStore } from './editor/store'
 import { useBoard, useDeleteBoard } from './queries'
-import { useAutosave, type SaveState } from './useAutosave'
+import { saveBoard } from './api'
+import { SaveStatus } from './SaveStatus'
+import { useAutosave, type SaveFn } from './useAutosave'
 import { createBoardDocument, preferredOrientation } from '@/domain/board/document'
-
-function SaveStatus({ state, onRetry }: { state: SaveState; onRetry: () => void }) {
-  const label = { saved: t('board.saved'), pending: t('board.unsaved'), saving: t('board.saving'), error: t('board.saveError') }[state]
-  const icon =
-    state === 'saving' ? <Loader2 className="size-4 animate-spin" /> : state === 'error' ? <AlertCircle className="size-4" /> : state === 'saved' ? <Check className="size-4" /> : <span className="size-2 rounded-full bg-warning" />
-  return (
-    <button
-      type="button"
-      role="status"
-      title={label}
-      disabled={state !== 'error'}
-      onClick={onRetry}
-      className={cn('inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs', state === 'error' ? 'text-danger hover:bg-surface-2' : 'text-muted')}
-    >
-      {icon}
-      <span className="hidden sm:inline">{label}</span>
-    </button>
-  )
-}
 
 function centered(content: ReactNode) {
   return <div className="flex min-h-dvh items-center justify-center p-6">{content}</div>
@@ -68,7 +50,15 @@ function LoadedBoard({ board, legends }: { board: BoardSummary; legends: LegendS
   const fallbackLegend = legends.find((l) => l.isDefault)?.id ?? legends[0]?.id ?? null
   const [legendId, setLegendId] = useState<string | null>(board.legendId && legends.some((l) => l.id === board.legendId) ? board.legendId : fallbackLegend)
   const legend = useQuery({ queryKey: legendKeys.detail(legendId ?? ''), queryFn: () => getLegend(legendId!), enabled: legendId !== null })
-  const { state, retry } = useAutosave(board.id, store, title, legendId, t('board.defaultTitle'))
+  const data = useMemo(() => ({ title, legendId }), [title, legendId])
+  const save = useCallback<SaveFn<typeof data>>(
+    async ({ doc, data: d }) => {
+      await saveBoard(board.id, { title: d.title.trim() || t('board.defaultTitle'), legendId: d.legendId, document: doc })
+      return d
+    },
+    [board.id],
+  )
+  const { state, retry } = useAutosave(store, data, save)
   const [deleting, setDeleting] = useState(false)
   const remove = useDeleteBoard()
 

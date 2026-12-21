@@ -23,7 +23,9 @@ function parseRow(row: unknown): BoardSummary {
 export type BoardInput = { title: string; legendId: string | null; document: BoardDocument }
 
 export async function listBoards(): Promise<BoardSummary[]> {
-  const rows = await run(() => db().from('boards').select(COLUMNS).is('deleted_at', null).order('updated_at', { ascending: false }))
+  const rows = await run(() =>
+    db().from('boards').select(COLUMNS).eq('kind', 'standalone').is('deleted_at', null).order('updated_at', { ascending: false }),
+  )
   return (rows ?? []).map(parseRow)
 }
 

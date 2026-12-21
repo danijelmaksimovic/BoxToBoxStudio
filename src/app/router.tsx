@@ -1,5 +1,4 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
-import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { ModulePlaceholder } from '@/features/placeholder/ModulePlaceholder'
 import { MorePage } from '@/features/settings/MorePage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
@@ -17,14 +16,14 @@ export const routes: RouteObject[] = [
       {
         element: <AppLayout />,
         children: [
-          { index: true, element: <DashboardPage /> },
+          { index: true, lazy: async () => ({ Component: (await import('@/features/dashboard/DashboardPage')).DashboardPage }) },
           {
             path: 'sessions',
             element: <ModulePlaceholder title="nav.sessions" description="placeholder.sessions" phase={5} />,
           },
           {
             path: 'exercises',
-            element: <ModulePlaceholder title="nav.exercises" description="placeholder.exercises" phase={4} />,
+            lazy: async () => ({ Component: (await import('@/features/exercises/ExercisesPage')).ExercisesPage }),
           },
           // feature modules are code-split: loaded on first visit
           { path: 'board', lazy: async () => ({ Component: (await import('@/features/board/BoardsPage')).BoardsPage }) },
@@ -44,6 +43,14 @@ export const routes: RouteObject[] = [
       {
         path: 'board/scratch',
         lazy: async () => ({ Component: (await import('@/features/board/BoardEditorPage')).ScratchBoardPage }),
+      },
+      {
+        path: 'exercises/scratch',
+        lazy: async () => ({ Component: (await import('@/features/exercises/ExerciseEditorPage')).ScratchExercisePage }),
+      },
+      {
+        path: 'exercises/:exerciseId',
+        lazy: async () => ({ Component: (await import('@/features/exercises/ExerciseEditorPage')).ExerciseEditorPage }),
       },
       {
         path: 'board/:boardId',
