@@ -6,7 +6,7 @@
 **Rules:** one phase at a time; next phase only after the owner's explicit approval. Communication in Serbian, code/identifiers in English.
 
 ## Current phase
-**Phase 5 – Training Planner: implemented on branch `phase-5`, awaiting the owner's approval.**
+**Phase 5 – Training Planner: approved by owner 2026-12-22, merged into `main` and pushed.**
 Owner must apply migration `20261222120000_sessions.sql` in Supabase before testing. Phase 6 (Animation) not started – requires explicit approval.
 
 ## Phases
@@ -15,7 +15,7 @@ Owner must apply migration `20261222120000_sessions.sql` in Supabase before test
 - [x] Phase 2 – Custom Legend Builder (approved 2026-12-14)
 - [x] Phase 3 – Tactical Board (approved 2026-12-17)
 - [x] Phase 4 – Exercise Library (approved 2026-12-21)
-- [ ] Phase 5 – Training Planner (implemented, awaiting approval)
+- [x] Phase 5 – Training Planner (approved 2026-12-22)
 - [ ] Phase 6 – Animation System
 - [ ] Phase 7 – Export & PWA improvements
 - [ ] Phase 8 – Final QA & deployment
@@ -75,14 +75,14 @@ Owner must apply migration `20261222120000_sessions.sql` in Supabase before test
 - `BoardEditor` panels/tabs, generic `useAutosave`; board list shows standalone boards only; dashboard recent exercises/boards.
 - Tests: 89 Vitest (incl. exercise UI with mocked API), 32 Playwright e2e (new exercise.spec.ts).
 
-## Completed in Phase 5 (awaiting approval)
+## Completed in Phase 5
 - Migration `20261222120000_sessions.sql` + 5 DB tests (append/reorder/invalid snapshot, copy kept after library delete, duplicate, symbol usage, RLS).
 - Session domain `src/domain/session` + 4 unit tests.
 - `/sessions` list, `/sessions/:id` planner, `/sessions/:id/items/:itemId` item editor, add-from-library dialog, "Nova vežba" round trip, refresh/save-to-library, dashboard recent sessions.
 - Tests: 104 Vitest (incl. 6 planner UI tests with mocked API), 32 Playwright e2e.
 
 ## Blockers / owner actions
-- **Phase 5 migration `20261222120000_sessions.sql` must be run in the Supabase SQL Editor** before the planner works with the real database.
+- **Phase 5 migration `20261222120000_sessions.sql` must be run in the Supabase SQL Editor** – not applied yet (checked 2026-12-22: `training_sessions` missing). Until then the Treninzi page shows a load error.
 - Phase 2 and Phase 3 migrations applied (boards verified 2026-12-21: table exists, anon denied). Cloudflare env variables set, production connects to the database (owner, 2026-12-21).
 - Phase 4 migration applied and exercises tested by the owner, including duplicate (2026-12-21). Card menus fixed after owner feedback (menus are now rendered over the page).
 - ~~Supabase project + user + `.env.local`~~ – done 2026-12-14: publishable key, auth healthy, public sign-up disabled, email provider on (verified). Owner logs in with the real account; production on Cloudflare connects to the database (2026-12-21).
@@ -102,4 +102,4 @@ Owner must apply migration `20261222120000_sessions.sql` in Supabase before test
 - Service worker registers in Playwright Chromium; the Claude in-app browser pane refuses SW registration (pane limitation). Real-device install (iPhone, Android) to be checked after deployment.
 
 ## Next approved task
-None. Phase 5 awaits the owner's approval; Phase 6 (Animation) starts only after explicit approval.
+None. Phase 6 (Animation) starts only after the owner's explicit approval.

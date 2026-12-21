@@ -1,6 +1,6 @@
 # BOX TO BOX – Changelog
 
-## 2026-12-22 – Phase 5: Training Planner (awaiting approval)
+## 2026-12-22 – Phase 5: Training Planner (approved)
 - Migration `20261222120000_sessions.sql`: `training_sessions`, `session_exercises` (snapshot JSONB with validation, derived symbol ids, 50 items per session), trigger `prepare_session_exercise`, RPCs `reorder_session_items` and `duplicate_training_session`; `legend_symbol_usage` now also counts session items. 5 PGlite DB tests.
 - Session domain (`src/domain/session`): snapshot model, schemas, library-source state, sorting and search (+ unit tests).
 - `/sessions` list (search, duplicate, delete) and `/sessions/:id` planner: fields with autosave, add from library, "Nova vežba" (returns to the session), drag-to-reorder, per-item duration and notes, live total, "Osveži iz biblioteke", "Sačuvaj u biblioteku" (original or new), remove.
