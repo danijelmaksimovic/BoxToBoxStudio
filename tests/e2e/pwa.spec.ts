@@ -25,3 +25,17 @@ test('settings explain how to install the app', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Instalacija' })).toBeVisible()
   await expect(page.getByText(/Dodaj na početni ekran|Instaliraj aplikaciju/).first()).toBeVisible()
 })
+
+test('a page file missing after a new deploy reloads into the new version', async ({ browser }) => {
+  // without the service worker, as on a first visit or in a tab opened before the deploy
+  const context = await browser.newContext({ serviceWorkers: 'block' })
+  const page = await context.newPage()
+  let requests = 0
+  // the first request for the legends page file fails as after a deploy, the next one (after reload) works
+  await page.route(/\/assets\/LegendsPage-/, (route) => (requests++ === 0 ? route.fulfill({ status: 404, body: '' }) : route.continue()))
+  await page.goto('/more')
+  await page.getByRole('main').getByRole('link', { name: 'Legende' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Legende' })).toBeVisible()
+  expect(requests).toBe(2)
+  await context.close()
+})

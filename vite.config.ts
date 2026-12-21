@@ -1,4 +1,5 @@
 /// <reference types="vitest/config" />
+import { readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -8,6 +9,22 @@ import { minimal2023Preset } from '@vite-pwa/assets-generator/config'
 import pkg from './package.json' with { type: 'json' }
 
 const NAVY = '#0F172A'
+
+/** Headers of the '/*' block in public/_headers (Cloudflare Pages), so 'vite preview' serves the same policy. */
+function siteHeaders(): Record<string, string> {
+  const lines = readFileSync(new URL('./public/_headers', import.meta.url), 'utf8').split(/\r?\n/)
+  const headers: Record<string, string> = {}
+  let inBlock = false
+  for (const line of lines) {
+    if (!line.trim() || line.startsWith('#')) continue
+    if (!/^\s/.test(line)) inBlock = line.trim() === '/*'
+    else if (inBlock) {
+      const i = line.indexOf(':')
+      headers[line.slice(0, i).trim()] = line.slice(i + 1).trim()
+    }
+  }
+  return headers
+}
 
 export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
@@ -53,6 +70,23 @@ export default defineConfig({
       ...Object.fromEntries(['html2canvas', 'canvg'].map((m) => [m, fileURLToPath(new URL('./src/features/export/unused.ts', import.meta.url))])),
     },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        // modules run in source order across the split files (e.g. zod is configured before it is used)
+        strictExecutionOrder: true,
+        // libraries in their own files: they rarely change, so after an update phones re-download only the app code
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|react-router)[\\/]/ },
+            { name: 'supabase', test: /node_modules[\\/](@supabase|iceberg-js)[\\/]/ },
+            { name: 'data', test: /node_modules[\\/](zod|@tanstack|dompurify)[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
+  preview: { headers: siteHeaders() },
   test: {
     environment: 'jsdom',
     globals: false,

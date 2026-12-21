@@ -6,8 +6,8 @@
 **Rules:** one phase at a time; next phase only after the owner's explicit approval. Communication in Serbian, code/identifiers in English.
 
 ## Current phase
-**Phase 7 – Export & PWA improvements: approved by owner 2026-12-21, merged into `main` and pushed.** No database migration in this phase.
-Phase 8 (Final QA & deployment) not started – requires explicit approval.
+**Phase 8 – Final QA & deployment: done on branch `phase-8`, awaiting the owner's approval.** Not merged into `main`, not pushed. No database migration. Final report: `docs/FINAL_REPORT.md`; running and maintenance: `docs/MAINTENANCE.md`.
+All planned phases are then complete; further work only on the owner's request.
 
 ## Phases
 - [x] Phase 0 – Architecture, schema, documentation, environment (approved 2026-12-14)
@@ -18,7 +18,7 @@ Phase 8 (Final QA & deployment) not started – requires explicit approval.
 - [x] Phase 5 – Training Planner (approved 2026-12-22)
 - [x] Phase 6 – Animation System (approved 2026-12-23)
 - [x] Phase 7 – Export & PWA improvements (approved 2026-12-21)
-- [ ] Phase 8 – Final QA & deployment
+- [ ] Phase 8 – Final QA & deployment (done, awaiting approval)
 
 ## Key decisions (approved 2026-12-14)
 - Stack: React + TS + Vite + Tailwind; Supabase (Postgres, Auth, Storage); Cloudflare Pages hosting.
@@ -96,6 +96,14 @@ Phase 8 (Final QA & deployment) not started – requires explicit approval.
 - Settings → Instalacija: install button (Chrome/Edge/Android) or instructions (iPhone: Deli → Dodaj na početni ekran).
 - Tests: 112 Vitest, 27 DB, 44 Playwright e2e (new export.spec.ts, pwa.spec.ts).
 
+## Completed in Phase 8
+- Security review: database audit test (RLS, grants, no definer functions, search_path, private bucket, cascade on user delete); security headers + strict CSP (`public/_headers`, also served by `vite preview`), theme script moved to `public/theme.js`, zod `jitless`; no secrets in repo.
+- Performance: libraries split into stable chunks (`react`, `supabase`, `data`), strict execution order; measured 2.6 s cold load on slow 4G + 4× CPU, 60 fps dragging with 100 elements.
+- Error handling: one automatic reload when a page file of an older version is missing after a deploy; autosave resends after the connection returns.
+- Accessibility: axe WCAG 2.1 A/AA on 10 pages × 2 themes × 3 devices; fixes (editor `main` landmark, menu `aria-controls`, dark accent contrast).
+- Tests: 123 Vitest (incl. 33 DB), 60 Playwright e2e passed / 9 skipped (new security.spec.ts, a11y.spec.ts, stale-version test).
+- Docs: MAINTENANCE.md, FINAL_REPORT.md, README fixes.
+
 ## Blockers / owner actions
 - **Phase 6 migration `20261223120000_animations.sql` must be run in the Supabase SQL Editor** (not verifiable from outside: the function is not exposed to anon). Without it boards still save; the database just does not re-check animation steps.
 - Phase 5 migration `20261222120000_sessions.sql` applied (verified 2026-12-23: `training_sessions` exists, anon denied).
@@ -105,6 +113,9 @@ Phase 8 (Final QA & deployment) not started – requires explicit approval.
 - ~~Cloudflare Pages project connected to the repo~~ – done 2026-12-14, production build from `main` succeeds (owner confirmed). Real-device install check still pending.
 
 ## Known issues / limitations
+- `npm audit`: 4 moderate advisories in build-only tooling (`glob`/`minimatch` in `workbox-build` via `vite-plugin-pwa`); not in the shipped app. The offered fix downgrades the PWA plugin → not applied; re-check on plugin updates.
+- Free Supabase plan: no downloadable automatic backups; inactive projects can be paused → monthly backup (MAINTENANCE.md §5).
+- CSP allows only own scripts and `*.supabase.co`: any new external service must be added to `public/_headers`.
 - Export: on phones without the share sheet (some Android browsers) the file is downloaded directly. The share sheet and iPhone saving cannot be automated – please test "Preuzmi PDF" and "Izvezi sliku" on iPhone and Android.
 - Export: PDF fonts (2 × 340 kB) and the PDF library (~400 kB) load on the first export only; offline export works after one export online.
 - Export: image attachments are not in the PDF (only the board and texts).
@@ -113,7 +124,7 @@ Phase 8 (Final QA & deployment) not started – requires explicit approval.
 - Animation: movement is a straight line between steps (no curved runs, post-MVP). Only players, ball, text and step markers move; arrows and zones stay, except that an arrow starting or ending on a player follows him. Drag in a step is checked with mouse in e2e; touch drag uses the same code as the board – please test on iPhone and Android.
 - Animation: full-screen uses the browser full screen where allowed; on iPhone (Safari does not allow it for pages) the presentation covers the app window instead.
 - Login with the real Supabase project: redirect to /login and the wrong-credentials message verified locally; successful login is confirmed by the owner (Claude does not enter real passwords).
-- Main JS bundle 763 kB (229 kB gzip; Phase 7 added the board rendering for print and the offline cache) → Vite size warning. Dashboard, legends, boards, exercises and sessions are lazy chunks; the main chunk is React, router, Supabase, zod and react-query. Acceptable for the < 3 s target; revisit in Phase 8.
+- Initial JS ~ 750 kB (≈ 225 kB gzip) in 4 files (app 42 kB + react, supabase, data libraries); measured under the 3 s target (FINAL_REPORT §4).
 - Session exercises are copies: image attachments are not copied, the library exercise keeps them.
 - "Nova vežba" from a session opens the library editor; the session copy is refreshed when you return with "Nazad". If you leave another way, use "Osveži iz biblioteke" on the item.
 - Sessions are tested against mocks and PGlite, not the real Supabase project – please test with the real account after the migration.
@@ -125,4 +136,4 @@ Phase 8 (Final QA & deployment) not started – requires explicit approval.
 - Service worker registers in Playwright Chromium; the Claude in-app browser pane refuses SW registration (pane limitation). Real-device install (iPhone, Android) to be checked after deployment.
 
 ## Next approved task
-None. Phase 8 (Final QA & deployment) starts only after the owner's explicit approval. Real-device checks of export (share sheet, iPhone saving) and offline reading are still open – owner tests on iPhone and Android.
+Owner review of Phase 8. Real-device checks (touch, share sheet, iPhone saving, install, offline) are owner steps (FINAL_REPORT §2).

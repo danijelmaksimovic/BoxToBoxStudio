@@ -1,5 +1,13 @@
 # BOX TO BOX – Changelog
 
+## 2026-12-21 – Phase 8: Final QA (awaiting approval)
+- Security: database audit test over all migrations; security headers and strict Content-Security-Policy (`public/_headers`, applied by Cloudflare and `vite preview`); inline theme script moved to `public/theme.js`; zod without code generation (`jitless`).
+- Performance: libraries in separate long-cached files, strict module execution order; measurements in `docs/FINAL_REPORT.md`.
+- After a deploy, a tab with an older version reloads once instead of showing an error; autosave resends when the connection returns.
+- Accessibility fixes (editor landmark, menu ARIA, dark-theme contrast); automated axe checks.
+- New dev dependency: `@axe-core/playwright` (accessibility checks in e2e tests only).
+- Docs: `docs/MAINTENANCE.md` (running, releasing, rollback, backups, troubleshooting), `docs/FINAL_REPORT.md`; README fixes.
+
 ## 2026-12-21 – Phase 7: Export & PWA improvements (approved)
 - PDF export (jsPDF + svg2pdf.js, lazy loaded; Inter embedded): exercise and training session, A4, vector board, page numbers.
 - Print layouts for exercise and session ("Štampaj").

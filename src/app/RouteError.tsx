@@ -1,14 +1,21 @@
+import { useEffect } from 'react'
 import { Link, isRouteErrorResponse, useRouteError } from 'react-router'
 import { t } from '@/i18n'
 import { Button } from '@/ui/Button'
 import { buttonClasses } from '@/ui/buttonClasses'
 import { Card } from '@/ui/Card'
+import { isStaleChunkError, reloadForNewVersion } from './staleChunk'
 
 /** Shown when a route throws or does not exist. */
 export function RouteError() {
   const error = useRouteError()
   const notFound = isRouteErrorResponse(error) && error.status === 404
-  if (!notFound) console.error(error)
+  const stale = isStaleChunkError(error)
+  if (!notFound && !stale) console.error(error)
+  // a page of an older version: the open page has nothing unsaved any more, so load the new version
+  useEffect(() => {
+    if (stale) reloadForNewVersion()
+  }, [stale])
 
   return (
     <main className="flex min-h-dvh items-center justify-center p-4">

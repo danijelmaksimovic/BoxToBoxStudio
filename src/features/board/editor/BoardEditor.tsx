@@ -176,7 +176,7 @@ function EditorLayout({ store, title, onTitleChange, legend, legends, legendId, 
   ]
 
   return (
-    <div className="fixed inset-0 flex flex-col bg-bg pt-[env(safe-area-inset-top)]">
+    <main className="fixed inset-0 flex flex-col bg-bg pt-[env(safe-area-inset-top)]">
       <header className="flex h-14 shrink-0 items-center gap-1 border-b border-border bg-surface px-1.5 sm:px-3">
         <Link to={backTo} aria-label={t('board.back')} title={t('board.back')} className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-2">
           <ArrowLeft className="size-5" aria-hidden="true" />
@@ -321,7 +321,7 @@ function EditorLayout({ store, title, onTitleChange, legend, legends, legendId, 
       <Dialog open={settingsOpen} onClose={() => setSettingsOpen(false)} title={t('board.settings')}>
         <PitchSettings legends={legends} legendId={legendId} onLegendChange={onLegendChange} />
       </Dialog>
-    </div>
+    </main>
   )
 }
 

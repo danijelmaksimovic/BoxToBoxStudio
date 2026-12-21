@@ -23,7 +23,7 @@ AI notebook scanning is **out of scope** for the MVP (see §11 for the preparati
 | Font | Inter via @fontsource-variable (self-hosted, OFL; only Latin + Latin Ext subsets in `src/fonts.css`) | full Serbian Latin (č ć đ š ž), works offline, embeddable in PDF |
 | Export (Phase 7) | jsPDF + svg2pdf.js (lazy chunk); Inter TTF from @expo-google-fonts/inter (dev dependency, bundled as assets) | vector board in PDF, embedded Inter (jsPDF needs TTF; fontsource ships only woff2); html2canvas/canvg aliased to a stub (unused) |
 | Tests | Vitest, Testing Library, Playwright (Chromium + WebKit + mobile emulation) | |
-| Hosting | Cloudflare Pages (static, HTTPS, deploy from GitHub) | free tier allows commercial use; HTTPS required for PWA install |
+| Hosting | Cloudflare Pages (static, HTTPS, deploy from GitHub); headers from `public/_headers` (CSP, frame and permission policies, immutable `/assets`) | free tier allows commercial use; HTTPS required for PWA install |
 
 Any new dependency must be justified in `CHANGELOG.md`.
 

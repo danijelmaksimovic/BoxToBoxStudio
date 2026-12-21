@@ -55,7 +55,7 @@
   --accent: #22c55e;
   --accent-hover: #4ade80;
   --accent-fg: #052e16;
-  --accent-soft: #14532d;
+  --accent-soft: #0f3d22; /* accent text on it ≥ 4.5:1 (WCAG AA) */
   --danger: #f87171;
   --warning: #fbbf24;
   --nav: #070d18;

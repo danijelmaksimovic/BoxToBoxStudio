@@ -15,7 +15,7 @@ const AUTOSAVE_MS = 1500
 
 /**
  * Saves the board document plus related data (title, legend, exercise form…) 1.5 s after the last
- * change (never in the middle of a drag), when the page is hidden or left, and on unmount.
+ * change (never in the middle of a drag), when the page is hidden or left, when the connection returns, and on unmount.
  * `data` must be a new object only when it changed (React state). Returns the state for the
  * status indicator and a manual retry.
  */
@@ -86,13 +86,17 @@ export function useAutosave<T>(store: EditorStore, data: T, save: SaveFn<T>) {
         e.preventDefault()
       }
     }
+    // a save that failed without internet is sent again as soon as the connection is back
+    const online = () => void flush()
     document.addEventListener('visibilitychange', hide)
     window.addEventListener('pagehide', hide)
     window.addEventListener('beforeunload', beforeUnload)
+    window.addEventListener('online', online)
     return () => {
       document.removeEventListener('visibilitychange', hide)
       window.removeEventListener('pagehide', hide)
       window.removeEventListener('beforeunload', beforeUnload)
+      window.removeEventListener('online', online)
       void flush()
     }
   }, [flush])

@@ -10,6 +10,8 @@ Football Coaching & Training Platform – a progressive web app for creating exe
 - [docs/SPEC.md](docs/SPEC.md) – functional specification
 - [docs/DATABASE.md](docs/DATABASE.md) – database schema and integrity rules
 - [docs/CHANGELOG.md](docs/CHANGELOG.md) – change history
+- [docs/MAINTENANCE.md](docs/MAINTENANCE.md) – running, releasing, backups, troubleshooting
+- [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md) – final project report (tests, security, performance, limitations)
 
 ## Stack
 React 19 · TypeScript 6 · Vite 8 · Tailwind CSS 4 · React Router · Supabase (Postgres, Auth, Storage) · vite-plugin-pwa · Vitest · Playwright · Cloudflare Pages.
@@ -17,10 +19,10 @@ React 19 · TypeScript 6 · Vite 8 · Tailwind CSS 4 · React Router · Supabase
 ## Local development
 Requirements: Node.js ≥ 22 (LTS).
 
-222bash
+```bash
 npm install
 npm run dev            # http://localhost:5173
-2``
+```
 
 Without `.env.local` the app runs in **local preview mode** (no login, nothing is saved, a banner says so).
 
@@ -42,7 +44,7 @@ Without `.env.local` the app runs in **local preview mode** (no login, nothing i
 ### Database migrations
 Each phase that changes the database adds a file in `supabase/migrations/`. Apply new files **in name order**, once each:
 1. Supabase dashboard → **SQL Editor → New query**.
-2. Paste the whole content of the migration file (`20261214120000_legends.sql`, `20261217120000_boards.sql`, `20261221120000_exercises.sql`) and press **Run**. It must end with "Success. No rows returned".
+2. Paste the whole content of the migration file (`20261214120000_legends.sql`, `20261217120000_boards.sql`, `20261221120000_exercises.sql`, `20261222120000_sessions.sql`, `20261223120000_animations.sql`) and press **Run**. It must end with "Success. No rows returned".
 3. Run each file **only once** – running it again fails with "already exists" and changes nothing.
 4. Nothing else is needed – the app creates the "Default Football Legend" on the first visit of **Legende**, and the exercises migration also creates the private Storage bucket `attachments` for exercise images.
 
@@ -54,4 +56,4 @@ Migrations are tested locally (`npm run test` runs them in an in-memory Postgres
 3. Environment variables (Production): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `NODE_VERSION` = `22`.
 4. Save and deploy. Every push to `main` (i.e. every approved phase) deploys automatically to `https://<project>.pages.dev`.
 
-The app shell is public; all data is protected by login and Row Level Security.
+The app shell is public; all data is protected by login and Row Level Security. Security headers (Content-Security-Policy etc.) come from `public/_headers`, which Cloudflare Pages applies automatically. Releasing, rollback and backups: [docs/MAINTENANCE.md](docs/MAINTENANCE.md).

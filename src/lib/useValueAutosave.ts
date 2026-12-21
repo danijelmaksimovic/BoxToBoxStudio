@@ -4,7 +4,7 @@ import type { SaveState } from '@/features/board/useAutosave'
 const AUTOSAVE_MS = 1000
 
 /**
- * Saves a form value 1 s after the last change, when the page is hidden and on unmount; an invalid
+ * Saves a form value 1 s after the last change, when the page is hidden, when the connection returns and on unmount; an invalid
  * value is not saved (state "invalid"). `value` must be a new object only when it changed (React state).
  */
 export function useValueAutosave<T>(value: T, save: (value: T) => Promise<void>, isValid: (value: T) => boolean) {
@@ -56,11 +56,15 @@ export function useValueAutosave<T>(value: T, save: (value: T) => Promise<void>,
 
   useEffect(() => {
     const hide = () => document.visibilityState === 'hidden' && void flush()
+    // a save that failed without internet is sent again as soon as the connection is back
+    const online = () => void flush()
     document.addEventListener('visibilitychange', hide)
     window.addEventListener('pagehide', hide)
+    window.addEventListener('online', online)
     return () => {
       document.removeEventListener('visibilitychange', hide)
       window.removeEventListener('pagehide', hide)
+      window.removeEventListener('online', online)
       void flush()
     }
   }, [flush])

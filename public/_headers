@@ -1,0 +1,12 @@
+# Cloudflare Pages response headers (also used by `vite preview`, so e2e tests run under the same policy).
+# Supabase is the only other origin: API, auth and signed image links (https://<project>.supabase.co).
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+
+# hashed build files never change
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
