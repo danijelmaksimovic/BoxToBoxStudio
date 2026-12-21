@@ -41,11 +41,17 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
         navigateFallback: '/index.html',
+        // PDF fonts: fetched on the first export, then available offline
+        runtimeCaching: [{ urlPattern: /\.ttf$/, handler: 'CacheFirst', options: { cacheName: 'fonts', expiration: { maxEntries: 4 } } }],
       },
     }),
   ],
   resolve: {
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      // jsPDF's optional helpers, never used (see the stub); dompurify stays real, sanitizeSvg uses it
+      ...Object.fromEntries(['html2canvas', 'canvg'].map((m) => [m, fileURLToPath(new URL('./src/features/export/unused.ts', import.meta.url))])),
+    },
   },
   test: {
     environment: 'jsdom',

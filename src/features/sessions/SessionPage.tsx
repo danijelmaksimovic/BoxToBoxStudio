@@ -24,6 +24,7 @@ import { TextArea } from '@/ui/form'
 import { Menu } from '@/ui/Menu'
 import { SortableList } from '@/ui/SortableList'
 import { Spinner } from '@/ui/Spinner'
+import { useSessionExport } from '@/features/export/useExportMenu'
 import { AddExerciseDialog } from './AddExerciseDialog'
 import { saveSessionFields } from './api'
 import { formatDay } from './format'
@@ -59,6 +60,12 @@ function LoadedSession({ session }: { session: SessionDetail }) {
   const save = useCallback((f: SessionFields) => saveSessionFields(session.id, f), [session.id])
   const { state, retry } = useValueAutosave(fields, save, isValid)
   const duplicate = useDuplicateSession()
+  const live = useSession(session.id).data ?? session
+  const categoryList = useExerciseCategories()
+  const exportMenu = useSessionExport(
+    () => ({ ...live, fields }),
+    (id) => (id ? (categoryList.data?.find((c) => c.id === id)?.name ?? null) : null),
+  )
   const remove = useDeleteSession()
   const [deleting, setDeleting] = useState(false)
   const err = (key: keyof SessionFields) => (errors[key] ? t(errors[key]) : undefined)
@@ -92,9 +99,11 @@ function LoadedSession({ session }: { session: SessionDetail }) {
                 duplicate.mutate({ id: session.id, title: copyTitle(fields.title) }, { onSuccess: (id) => navigate(`/sessions/${id}`) })
               },
             },
+            ...exportMenu.items,
             { label: t('sessions.deleteSession'), icon: <Trash2 className="size-4" />, danger: true, onSelect: () => setDeleting(true) },
           ]}
         />
+        {exportMenu.dialog}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">

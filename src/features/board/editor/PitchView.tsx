@@ -23,17 +23,17 @@ function GoalEnd({ widthM, flip, lengthM }: { widthM: number; flip?: boolean; le
   )
 }
 
-/** Pitch markings in pitch metres, turned for vertical boards. */
-export function PitchView({ pitch }: { pitch: Pitch }) {
+/** Pitch markings in pitch metres, turned for vertical boards. `background={false}`: lines only (transparent export). */
+export function PitchView({ pitch, background = true }: { pitch: Pitch; background?: boolean }) {
   const frame = pitchFrame(pitch)
   const { lengthM: L, widthM: W, type } = pitch
-  const grass = pitch.surface === 'grass'
+  const grass = pitch.surface === 'grass' && background
   const line = grass ? 'rgba(255,255,255,0.85)' : '#94A3B8'
   const stripes = Math.floor(L / 5)
   const clipId = useId()
   return (
     <g data-pitch transform={frame.vertical ? `matrix(0 1 -1 0 ${W} 0)` : undefined}>
-      <rect x={-RUNOFF} y={-RUNOFF} width={L + RUNOFF * 2} height={W + RUNOFF * 2} fill={grass ? GRASS : '#FFFFFF'} />
+      {background && <rect x={-RUNOFF} y={-RUNOFF} width={L + RUNOFF * 2} height={W + RUNOFF * 2} fill={grass ? GRASS : '#FFFFFF'} />}
       {grass &&
         Array.from({ length: stripes }, (_, i) =>
           i % 2 ? <rect key={i} x={i * 5} y={0} width={5} height={W} fill={GRASS_DARK} /> : null,

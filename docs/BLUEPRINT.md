@@ -21,7 +21,7 @@ AI notebook scanning is **out of scope** for the MVP (see §11 for the preparati
 | Icons | lucide-react | consistent, tree-shaken SVG icons |
 | PWA | vite-plugin-pwa (Workbox) + @vite-pwa/assets-generator | manifest + service worker; icons generated from `public/favicon.svg` at build time |
 | Font | Inter via @fontsource-variable (self-hosted, OFL; only Latin + Latin Ext subsets in `src/fonts.css`) | full Serbian Latin (č ć đ š ž), works offline, embeddable in PDF |
-| Export (Phase 7, to validate) | jsPDF + svg2pdf.js | vector board in PDF, embedded Inter font |
+| Export (Phase 7) | jsPDF + svg2pdf.js (lazy chunk); Inter TTF from @expo-google-fonts/inter (dev dependency, bundled as assets) | vector board in PDF, embedded Inter (jsPDF needs TTF; fontsource ships only woff2); html2canvas/canvg aliased to a stub (unused) |
 | Tests | Vitest, Testing Library, Playwright (Chromium + WebKit + mobile emulation) | |
 | Hosting | Cloudflare Pages (static, HTTPS, deploy from GitHub) | free tier allows commercial use; HTTPS required for PWA install |
 
@@ -106,7 +106,7 @@ Implementation (Phase 6): `src/domain/board/animation.ts` (states, timeline `fra
 - **i18n**: typed dictionary `sr.ts` + `t()` (plain function, typed keys; a locale switch will reload the app); plurals via `Intl.PluralRules('sr-Latn')`; dates via `Intl.DateTimeFormat`. No hard-coded UI strings.
 - **Theme**: CSS variables (light/dark) mapped to Tailwind tokens. Foundation navy/charcoal (`#0F172A`-range), accent pitch green (`#16A34A`-range), neutral greys. Theme follows system by default, switchable in Settings.
 - **Branding**: logo concept **A (pitch mark)** approved 2026-12-14 – navy rounded square with green pitch outline, both penalty boxes and the halfway line, next to the "BOX TO BOX" wordmark (Inter ExtraBold, wide tracking). Source: `public/favicon.svg` (PWA icons are generated from it) and `src/ui/Logo.tsx`. Alternatives B/C kept in `docs/brand/logo-concepts.html`.
-- **PWA**: `registerType: prompt` – a new version is activated only after the user taps "Osveži" (never reloads unsaved work); manifest (name/short_name "BOX TO BOX", description "Football Coaching & Training Platform", theme colours, icons incl. apple-touch-icon, standalone). App shell cached; data offline read-only in Phase 7 (react-query persisted to IndexedDB). Editing requires a connection and the UI says so.
+- **PWA**: `registerType: prompt` – a new version is activated only after the user taps "Osveži" (never reloads unsaved work); manifest (name/short_name "BOX TO BOX", description "Football Coaching & Training Platform", theme colours, icons incl. apple-touch-icon, standalone). App shell cached; data offline read-only (Phase 7: react-query persisted to IndexedDB with @tanstack/react-query-persist-client, 7 days, keyed by user id, cleared on sign-out; signed image links not persisted). PDF fonts cached at runtime (CacheFirst). Editing requires a connection and the "Nema interneta" banner says so. Install: `beforeinstallprompt` button in Settings, iOS instructions.
 - **iOS**: safe-area insets, `100dvh`, inputs ≥ 16 px, installed PWA has its own login session.
 
 ## 11. Future AI scanner – preparation only

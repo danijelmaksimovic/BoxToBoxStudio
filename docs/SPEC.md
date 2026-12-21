@@ -68,6 +68,7 @@ UI language: Serbian (Latin script); English prepared, not shipped in MVP.
 - Session → PDF: cover with session data and exercise list with durations, then one section per exercise.
 - Print: printer-friendly layouts for exercise and session (light theme, no UI chrome).
 - Serbian characters correct in all exports. iPhone: share sheet / save; desktop: download.
+- **Implemented (Phase 7):** exercise editor and session page menu → "Preuzmi PDF" and "Štampaj"; every board editor menu → "Izvezi sliku (PNG)" (Sa terenom / Providna). Session PDF: cover (title, date, age, players, objective, notes, exercise table with total minutes), then one page per exercise with "Trajanje u treningu" and the session note. On phones the finished file opens "Fajl je spreman" (Preuzmi / Podeli). File names without diacritics (`vezba-…pdf`, `trening-…-datum.pdf`, `tabla-…png`). Offline: opened data readable 7 days, banner "Nema interneta"; Settings → Instalacija.
 
 ## 10. Key workflows
 1. **First run:** login → Default Football Legend created → dashboard.

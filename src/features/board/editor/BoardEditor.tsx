@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { ArrowLeft, Clapperboard, Maximize, Minus, Pencil, Plus, Redo2, RefreshCw, SlidersHorizontal, Undo2 } from 'lucide-react'
+import { ArrowLeft, Clapperboard, ImageDown, Maximize, Minus, Pencil, Plus, Redo2, RefreshCw, SlidersHorizontal, Undo2 } from 'lucide-react'
 import { t } from '@/i18n'
 import { cn } from '@/lib/cn'
 import { useMediaQuery } from '@/lib/useMediaQuery'
@@ -14,6 +14,7 @@ import { Menu, type MenuItem } from '@/ui/Menu'
 import { showToast } from '@/ui/toast'
 import { AnimationBar, AnimationHint, BallControl } from '../animation/AnimationBar'
 import { useAnimationEditor } from '../animation/useAnimationEditor'
+import { PngExportDialog } from '@/features/export/PngExportDialog'
 import { selectionActions } from './actions'
 import { BoardCanvas } from './BoardCanvas'
 import { finishPolygon, zoomAt } from './interaction'
@@ -144,6 +145,7 @@ function EditorLayout({ store, title, onTitleChange, legend, legends, legendId, 
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [propsOpen, setPropsOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [pngOpen, setPngOpen] = useState(false)
   const frame = useMemo(() => pitchFrame(pitch), [pitch])
   const isDesktop = useMediaQuery('(min-width: 1024px)')
   const { mobileTab, setMobileTab, sideTab, setSideTab } = usePanelTabs(store, panels)
@@ -216,7 +218,12 @@ function EditorLayout({ store, title, onTitleChange, legend, legends, legendId, 
         <IconButton label={t('board.settings')} icon={<SlidersHorizontal className="size-5" />} onClick={() => setSettingsOpen(true)} className="hidden sm:inline-flex" />
         <Menu
           label={t('common.actions')}
-          items={[...modeItems, { label: t('board.settings'), icon: <SlidersHorizontal className="size-4" />, onSelect: () => setSettingsOpen(true) }, ...menuItems]}
+          items={[
+            ...modeItems,
+            { label: t('board.settings'), icon: <SlidersHorizontal className="size-4" />, onSelect: () => setSettingsOpen(true) },
+            { label: t('export.exportImage'), icon: <ImageDown className="size-4" />, onSelect: () => setPngOpen(true) },
+            ...menuItems,
+          ]}
         />
       </header>
 
@@ -310,6 +317,7 @@ function EditorLayout({ store, title, onTitleChange, legend, legends, legendId, 
       <Dialog open={propsOpen && hasSelection} onClose={() => setPropsOpen(false)} title={t('board.properties')}>
         <PropertiesPanel />
       </Dialog>
+      <PngExportDialog open={pngOpen} onClose={() => setPngOpen(false)} document={() => store.getState().doc} title={title} />
       <Dialog open={settingsOpen} onClose={() => setSettingsOpen(false)} title={t('board.settings')}>
         <PitchSettings legends={legends} legendId={legendId} onLegendChange={onLegendChange} />
       </Dialog>

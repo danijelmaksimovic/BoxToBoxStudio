@@ -1,5 +1,16 @@
 # BOX TO BOX – Changelog
 
+## 2026-12-21 – Phase 7: Export & PWA improvements (awaiting approval)
+- PDF export (jsPDF + svg2pdf.js, lazy loaded; Inter embedded): exercise and training session, A4, vector board, page numbers.
+- Print layouts for exercise and session ("Štampaj").
+- Board → PNG (pitch or transparent background).
+- Phones: share sheet ("Podeli") or download; desktop: download.
+- Offline reading: react-query cache in IndexedDB (7 days, per user, cleared on sign-out); "Nema interneta" banner; PDF fonts cached by the service worker.
+- Settings → Instalacija (install button / iPhone instructions).
+- Fix: action menus no longer close when a text field scrolls its text or the phone keyboard closes.
+- New dependencies: `jspdf`, `svg2pdf.js` (PDF with vector board), `@tanstack/react-query-persist-client` + `@tanstack/query-async-storage-persister` (offline cache, ~3 kB), dev `@expo-google-fonts/inter` (TTF for the PDF; fontsource has only woff2). 0 npm audit findings.
+- Tests: export.spec.ts, pwa.spec.ts (e2e), export helper unit tests.
+
 ## 2026-12-23 – Phase 6: Animation System (approved)
 - Animation model in the board document: steps with poses of moved elements and ball possession; timeline with eased interpolation; run arrows follow their player (+ unit tests).
 - Migration `20261223120000_animations.sql`: the database also validates animation steps (1 new DB test).

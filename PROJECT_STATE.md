@@ -6,8 +6,8 @@
 **Rules:** one phase at a time; next phase only after the owner's explicit approval. Communication in Serbian, code/identifiers in English.
 
 ## Current phase
-**Phase 6 – Animation System: approved by owner 2026-12-23, merged into `main` and pushed.**
-Owner must apply migration `20261223120000_animations.sql` in Supabase. Phase 7 (Export & PWA) not started – requires explicit approval.
+**Phase 7 – Export & PWA improvements: done on branch `phase-7`, awaiting the owner's approval.** Not merged into `main`, not pushed. No database migration in this phase.
+Phase 8 (Final QA & deployment) starts only after explicit approval.
 
 ## Phases
 - [x] Phase 0 – Architecture, schema, documentation, environment (approved 2026-12-14)
@@ -17,7 +17,7 @@ Owner must apply migration `20261223120000_animations.sql` in Supabase. Phase 7 
 - [x] Phase 4 – Exercise Library (approved 2026-12-21)
 - [x] Phase 5 – Training Planner (approved 2026-12-22)
 - [x] Phase 6 – Animation System (approved 2026-12-23)
-- [ ] Phase 7 – Export & PWA improvements
+- [ ] Phase 7 – Export & PWA improvements (done, awaiting approval)
 - [ ] Phase 8 – Final QA & deployment
 
 ## Key decisions (approved 2026-12-14)
@@ -87,6 +87,15 @@ Owner must apply migration `20261223120000_animations.sql` in Supabase. Phase 7 
 - Animation mode in the board editor, ball possession, playback, full-screen presentation.
 - Tests: 110 Vitest, 35 Playwright e2e (new animation.spec.ts).
 
+## Completed in Phase 7
+- PDF files (jsPDF + svg2pdf.js, embedded Inter): exercise (A4, vector board) and training session (cover with exercise table and total, then one page per exercise). Checked visually: Serbian letters, board, layout.
+- Print layouts for exercise and session ("Štampaj", light, no app UI, page per exercise).
+- Board → PNG (2400 px, pitch or transparent background; white lines turn dark on transparent).
+- Phones: "Fajl je spreman" → Preuzmi / Podeli (share sheet); desktop: download.
+- Offline reading: loaded data kept in IndexedDB for 7 days per user, deleted on sign-out; "Nema interneta" banner; PDF fonts cached by the service worker after the first export.
+- Settings → Instalacija: install button (Chrome/Edge/Android) or instructions (iPhone: Deli → Dodaj na početni ekran).
+- Tests: 112 Vitest, 27 DB, 44 Playwright e2e (new export.spec.ts, pwa.spec.ts).
+
 ## Blockers / owner actions
 - **Phase 6 migration `20261223120000_animations.sql` must be run in the Supabase SQL Editor** (not verifiable from outside: the function is not exposed to anon). Without it boards still save; the database just does not re-check animation steps.
 - Phase 5 migration `20261222120000_sessions.sql` applied (verified 2026-12-23: `training_sessions` exists, anon denied).
@@ -96,10 +105,15 @@ Owner must apply migration `20261223120000_animations.sql` in Supabase. Phase 7 
 - ~~Cloudflare Pages project connected to the repo~~ – done 2026-12-14, production build from `main` succeeds (owner confirmed). Real-device install check still pending.
 
 ## Known issues / limitations
+- Export: on phones without the share sheet (some Android browsers) the file is downloaded directly. The share sheet and iPhone saving cannot be automated – please test "Preuzmi PDF" and "Izvezi sliku" on iPhone and Android.
+- Export: PDF fonts (2 × 340 kB) and the PDF library (~400 kB) load on the first export only; offline export works after one export online.
+- Export: image attachments are not in the PDF (only the board and texts).
+- Offline: only data that was opened while online is available; editing without internet is not saved (the banner says so). Login without internet is not possible.
+- PNG: Chrome needs a short pause so the embedded font draws the board texts (~0.3 s, handled in code); first-export text was missing before the fix.
 - Animation: movement is a straight line between steps (no curved runs, post-MVP). Only players, ball, text and step markers move; arrows and zones stay, except that an arrow starting or ending on a player follows him. Drag in a step is checked with mouse in e2e; touch drag uses the same code as the board – please test on iPhone and Android.
 - Animation: full-screen uses the browser full screen where allowed; on iPhone (Safari does not allow it for pages) the presentation covers the app window instead.
 - Login with the real Supabase project: redirect to /login and the wrong-credentials message verified locally; successful login is confirmed by the owner (Claude does not enter real passwords).
-- Main JS bundle 701 kB (206 kB gzip) → Vite size warning. Dashboard, legends, boards, exercises and sessions are lazy chunks; the main chunk is React, router, Supabase, zod and react-query. Acceptable for the < 3 s target; revisit in Phase 8.
+- Main JS bundle 763 kB (229 kB gzip; Phase 7 added the board rendering for print and the offline cache) → Vite size warning. Dashboard, legends, boards, exercises and sessions are lazy chunks; the main chunk is React, router, Supabase, zod and react-query. Acceptable for the < 3 s target; revisit in Phase 8.
 - Session exercises are copies: image attachments are not copied, the library exercise keeps them.
 - "Nova vežba" from a session opens the library editor; the session copy is refreshed when you return with "Nazad". If you leave another way, use "Osveži iz biblioteke" on the item.
 - Sessions are tested against mocks and PGlite, not the real Supabase project – please test with the real account after the migration.
@@ -111,4 +125,4 @@ Owner must apply migration `20261223120000_animations.sql` in Supabase. Phase 7 
 - Service worker registers in Playwright Chromium; the Claude in-app browser pane refuses SW registration (pane limitation). Real-device install (iPhone, Android) to be checked after deployment.
 
 ## Next approved task
-None. Phase 7 (Export & PWA) starts only after the owner's explicit approval.
+Owner review of Phase 7 (manual test steps in the phase report). Phase 8 (Final QA & deployment) starts only after the owner's explicit approval.

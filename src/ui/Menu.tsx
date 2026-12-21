@@ -21,7 +21,7 @@ export type MenuItem = {
 
 /**
  * Small action menu ("⋮"). Rendered over the page (portal), so cards with hidden overflow never cut it;
- * opens below the button, or above when there is no room. Closes on outside click, Escape, scroll or selection.
+ * opens below the button, or above when there is no room. Closes on outside click, Escape, scroll, a change of width or selection.
  */
 export function Menu({
   label,
@@ -67,17 +67,23 @@ export function Menu({
     };
     const onKey = (event: KeyboardEvent) =>
       event.key === "Escape" && setOpen(false);
-    const close = (event: Event) =>
-      !listRef.current?.contains(event.target as Node) && setOpen(false);
+    // only scrolling that moves the button closes the menu (not e.g. a text field scrolling its own text)
+    const close = (event: Event) => {
+      const target = event.target;
+      if (target === document || (target instanceof Node && target.contains(rootRef.current))) setOpen(false);
+    };
+    // a phone keyboard closing changes only the height: keep the menu open then
+    const width = window.innerWidth;
+    const onResize = () => window.innerWidth !== width && setOpen(false);
     document.addEventListener("pointerdown", onPointer);
     document.addEventListener("keydown", onKey);
     window.addEventListener("scroll", close, true);
-    window.addEventListener("resize", close);
+    window.addEventListener("resize", onResize);
     return () => {
       document.removeEventListener("pointerdown", onPointer);
       document.removeEventListener("keydown", onKey);
       window.removeEventListener("scroll", close, true);
-      window.removeEventListener("resize", close);
+      window.removeEventListener("resize", onResize);
       setStyle({ visibility: "hidden" });
     };
   }, [open]);

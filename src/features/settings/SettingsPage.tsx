@@ -6,6 +6,7 @@ import { Card } from '@/ui/Card'
 import { PageHeader } from '@/ui/PageHeader'
 import { useAuth } from '@/app/auth/useAuth'
 import { useTheme } from '@/app/theme/useTheme'
+import { useInstall } from '@/app/pwa/install'
 import type { ThemePreference } from '@/app/theme/theme'
 
 const THEME_OPTIONS: { value: ThemePreference; label: MessageKey; icon: typeof Sun }[] = [
@@ -17,6 +18,7 @@ const THEME_OPTIONS: { value: ThemePreference; label: MessageKey; icon: typeof S
 export function SettingsPage() {
   const { preference, setPreference } = useTheme()
   const { status, session, signOut } = useAuth()
+  const install = useInstall()
 
   return (
     <>
@@ -63,6 +65,23 @@ export function SettingsPage() {
               </Button>
             </div>
           )}
+        </Card>
+
+        <Card className="p-5">
+          <h2 className="mb-1 font-semibold">{t('settings.install')}</h2>
+          {install.state === 'installed' ? (
+            <p className="text-sm text-muted">{t('settings.installed')}</p>
+          ) : (
+            <>
+              <p className="mb-3 text-sm text-muted">{t('settings.installText')}</p>
+              {install.state === 'available' ? (
+                <Button onClick={() => void install.install()}>{t('settings.installButton')}</Button>
+              ) : (
+                <p className="text-sm">{t(install.state === 'ios' ? 'settings.installIos' : 'settings.installUnavailable')}</p>
+              )}
+            </>
+          )}
+          {status === 'signedIn' && <p className="mt-3 text-sm text-muted">{t('settings.offlineData')}</p>}
         </Card>
 
         <Card className="p-5">
