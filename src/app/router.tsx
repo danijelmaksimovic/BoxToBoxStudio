@@ -1,5 +1,4 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
-import { ModulePlaceholder } from '@/features/placeholder/ModulePlaceholder'
 import { MorePage } from '@/features/settings/MorePage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { LoginPage } from './auth/LoginPage'
@@ -17,10 +16,8 @@ export const routes: RouteObject[] = [
         element: <AppLayout />,
         children: [
           { index: true, lazy: async () => ({ Component: (await import('@/features/dashboard/DashboardPage')).DashboardPage }) },
-          {
-            path: 'sessions',
-            element: <ModulePlaceholder title="nav.sessions" description="placeholder.sessions" phase={5} />,
-          },
+          { path: 'sessions', lazy: async () => ({ Component: (await import('@/features/sessions/SessionsPage')).SessionsPage }) },
+          { path: 'sessions/:sessionId', lazy: async () => ({ Component: (await import('@/features/sessions/SessionPage')).SessionPage }) },
           {
             path: 'exercises',
             lazy: async () => ({ Component: (await import('@/features/exercises/ExercisesPage')).ExercisesPage }),
@@ -43,6 +40,10 @@ export const routes: RouteObject[] = [
       {
         path: 'board/scratch',
         lazy: async () => ({ Component: (await import('@/features/board/BoardEditorPage')).ScratchBoardPage }),
+      },
+      {
+        path: 'sessions/:sessionId/items/:itemId',
+        lazy: async () => ({ Component: (await import('@/features/sessions/SessionItemEditorPage')).SessionItemEditorPage }),
       },
       {
         path: 'exercises/scratch',

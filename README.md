@@ -17,7 +17,7 @@ React 19 · TypeScript 6 · Vite 8 · Tailwind CSS 4 · React Router · Supabase
 ## Local development
 Requirements: Node.js ≥ 22 (LTS).
 
-```bash
+22`bash
 npm install
 npm run dev            # http://localhost:5173
 ```

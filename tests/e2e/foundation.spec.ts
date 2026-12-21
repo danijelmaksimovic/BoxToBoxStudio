@@ -25,7 +25,7 @@ test('main navigation reaches every module', async ({ page }) => {
   await page.goto('/')
   const nav = page.getByRole('navigation', { name: 'Glavna navigacija' }).locator('visible=true')
   const targets: [string, string, string][] = [
-    ['Treninzi', '/sessions', 'Ovaj modul se razvija u fazi 5.'],
+    ['Treninzi', '/sessions', 'Potrebna je baza podataka'],
     ['Vežbe', '/exercises', 'Potrebna je baza podataka'],
     ['Početna', '/', 'Prvi koraci'],
   ]

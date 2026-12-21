@@ -15,7 +15,7 @@ UI language: Serbian (Latin script); English prepared, not shipped in MVP.
 - Navigation: desktop sidebar (Početna, Treninzi, Vežbe, Taktička tabla, Legende, Podešavanja); mobile bottom bar (Početna, Treninzi, Vežbe, Tabla, Više).
 
 ## 3. Dashboard
-- Sections: recent training sessions, recently created exercises, recently edited boards (5 each, with a small board preview). Exercises and boards are shown since Phase 4.
+- Sections: recent training sessions, recently created exercises, recently edited boards (5 each, with a small board preview). Exercises and boards are shown since Phase 4, sessions since Phase 5.
 - Quick actions: Novi trening, Nova vežba, Otvori taktičku tablu, Biblioteka vežbi, Upravljaj legendama.
 - Empty state for first use explains the three first steps (legend → exercise → training).
 
@@ -52,6 +52,7 @@ UI language: Serbian (Latin script); English prepared, not shipped in MVP.
 - **Per item:** reorder (drag, touch), duration, session notes, open details (board, description, organization, coaching points, equipment, variations, progressions), edit details (changes the session copy only), remove.
 - **Sync actions per item:** "Osveži iz biblioteke" (confirm: replaces session copy with the current library version) and "Sačuvaj u biblioteku" (update original or save as new exercise). Item shows "verzija od <datum>" and "original obrisan" when applicable.
 - **Actions on session:** create, edit, duplicate (with all snapshots), delete (soft), list sorted by date with search.
+- **Implemented (Phase 5):** `/sessions` list (date desc, undated last, diacritics-insensitive search, duplicate, delete); `/sessions/:id` (fields autosave after 1 s, invalid values are not saved; up to 50 exercises; drag to reorder; duration and notes saved when leaving the field; badges "verzija od", "izmenjena u biblioteci", "original obrisan", "samo u treningu"); "Dodaj iz biblioteke" dialog (search + category, stays open to add several); "Nova vežba" creates a library exercise, adds it, opens the library editor and returns to the session, where the copy is refreshed; `/sessions/:id/items/:itemId` edits the session copy (board + Opis/Organizacija, autosave) with "Osveži iz biblioteke" and "Sačuvaj u biblioteku". "Ažuriraj original" is offered only while the original exists. Attachments stay in the library. Dashboard shows the 5 next/latest sessions.
 
 ## 8. Animation (Phase 6)
 - Per board: one or more named animations; each a list of steps.

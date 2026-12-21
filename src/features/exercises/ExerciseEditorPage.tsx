@@ -1,16 +1,16 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { Copy, Trash2 } from 'lucide-react'
 import { t } from '@/i18n'
 import { createBoardDocument, preferredOrientation } from '@/domain/board/document'
-import { exerciseFieldErrors, exerciseFieldsSchema } from '@/domain/exercise/schemas'
-import { SYSTEM_CATEGORIES, emptyExerciseFields, type ExerciseCategory, type ExerciseDetail, type ExerciseFields } from '@/domain/exercise/types'
+import { exerciseFieldsSchema } from '@/domain/exercise/schemas'
+import { SYSTEM_CATEGORIES, emptyExerciseFields, type ExerciseCategory, type ExerciseDetail } from '@/domain/exercise/types'
 import { defaultLegendPayload } from '@/domain/legend/defaultLegend'
 import { payloadToDetail } from '@/domain/legend/local'
 import type { LegendSummary } from '@/domain/legend/types'
 import { saveBoard } from '@/features/board/api'
-import { BoardEditor, type EditorPanel } from '@/features/board/editor/BoardEditor'
+import { BoardEditor } from '@/features/board/editor/BoardEditor'
 import { createEditorStore } from '@/features/board/editor/store'
 import { SaveStatus } from '@/features/board/SaveStatus'
 import { useAutosave, type SaveFn } from '@/features/board/useAutosave'
@@ -21,7 +21,7 @@ import { EmptyState } from '@/ui/EmptyState'
 import { Spinner } from '@/ui/Spinner'
 import { saveExerciseFields } from './api'
 import { AttachmentsPanel } from './AttachmentsPanel'
-import { DescriptionPanel, OrganizationPanel } from './ExerciseForm'
+import { exercisePanels, useExerciseForm, type ExerciseFormData } from './exerciseEditing'
 import { useDeleteExercise, useDuplicateExercise, useExercise, useExerciseCategories } from './queries'
 
 const centered = (content: ReactNode) => <div className="flex min-h-dvh items-center justify-center p-6">{content}</div>
@@ -46,27 +46,16 @@ export function ExerciseEditorPage() {
   return <LoadedExercise key={exercise.data.id} exercise={exercise.data} legends={legends.data ?? []} categories={categories.data ?? []} />
 }
 
-type Data = { fields: ExerciseFields; legendId: string | null }
-
-/** Form state with live validation, shared by saved and scratch exercises. */
-function useExerciseForm(initial: () => Data) {
-  const [data, setData] = useState<Data>(initial)
-  const errors = useMemo(() => exerciseFieldErrors(data.fields), [data.fields])
-  const onChange = useCallback((patch: Partial<ExerciseFields>) => setData((d) => ({ ...d, fields: { ...d.fields, ...patch } })), [])
-  return { data, setData, errors, onChange }
-}
-
-function exercisePanels(form: ReturnType<typeof useExerciseForm>, categories: ExerciseCategory[], attachments: ReactNode): EditorPanel[] {
-  const props = { fields: form.data.fields, errors: form.errors, onChange: form.onChange }
-  return [
-    { id: 'description', label: t('exercises.tabs.description'), content: <DescriptionPanel {...props} categories={categories} /> },
-    { id: 'organization', label: t('exercises.tabs.organization'), content: <OrganizationPanel {...props} /> },
-    { id: 'attachments', label: t('exercises.tabs.attachments'), content: attachments },
-  ]
+/** An exercise opened from a training session returns there (only session addresses are accepted). */
+function useBackTo() {
+  const [params] = useSearchParams()
+  const back = params.get('back')
+  return back && /^\/sessions\/[\w-]+(\?[\w=&-]*)?$/.test(back) ? back : '/exercises'
 }
 
 function LoadedExercise({ exercise, legends, categories }: { exercise: ExerciseDetail; legends: LegendSummary[]; categories: ExerciseCategory[] }) {
   const navigate = useNavigate()
+  const backTo = useBackTo()
   const [store] = useState(() => createEditorStore(exercise.board.document))
   const fallbackLegend = legends.find((l) => l.isDefault)?.id ?? legends[0]?.id ?? null
   const form = useExerciseForm(() => ({
@@ -78,7 +67,7 @@ function LoadedExercise({ exercise, legends, categories }: { exercise: ExerciseD
   const legend = useQuery({ queryKey: legendKeys.detail(legendId ?? ''), queryFn: () => getLegend(legendId!), enabled: legendId !== null })
 
   // the board is saved even while the form has an error; the form waits until it is valid
-  const save = useCallback<SaveFn<Data>>(
+  const save = useCallback<SaveFn<ExerciseFormData>>(
     async ({ doc, data: next }, prev) => {
       const valid = exerciseFieldsSchema.safeParse(next.fields).success
       const title = (valid ? next.fields : prev.data.fields).title.trim() || t('exercises.defaultTitle')
@@ -110,7 +99,7 @@ function LoadedExercise({ exercise, legends, categories }: { exercise: ExerciseD
         legendId={legendId}
         onLegendChange={(id) => setData((d) => ({ ...d, legendId: id }))}
         status={<SaveStatus state={state} onRetry={() => void retry()} />}
-        backTo="/exercises"
+        backTo={backTo}
         panels={panels}
         menuItems={[
           {

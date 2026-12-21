@@ -47,6 +47,7 @@ function summary(id: string, patch: Partial<ExerciseSummary>): ExerciseSummary {
 const detail: ExerciseDetail = {
   id: 'ex-1',
   updatedAt: '2026-12-01T10:00:00Z',
+  versionAt: '2026-12-01T10:00:00Z',
   fields: { ...emptyExerciseFields('Rondo 4v2', 'cat-rondo'), durationMin: 12 },
   board: { id: 'board-1', legendId: 'legend-1', document: createBoardDocument('half') },
   attachments: [],

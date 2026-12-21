@@ -7,7 +7,7 @@ describe('t()', () => {
   })
 
   it('interpolates params', () => {
-    expect(t('placeholder.comingInPhase', { phase: 3 })).toBe('Ovaj modul se razvija u fazi 3.')
+    expect(t('sessions.total', { minutes: '45 minuta' })).toBe('Ukupno: 45 minuta')
   })
 
   it('uses Serbian plural rules', () => {

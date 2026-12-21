@@ -95,6 +95,7 @@ Stored inside the board document: `animations[]` → `steps[]`. Step 0 is the st
 - Creating an exercise creates its board automatically (1:1). The board editor is embedded in the exercise editor.
 - A session stores **snapshots**: adding a library exercise copies the exercise fields + board document into `session_exercises.snapshot` and keeps `source_exercise_id`. Edits inside the session change only the snapshot. Explicit actions: "Osveži iz biblioteke" (overwrite snapshot from current library version) and "Sačuvaj u biblioteku" (save snapshot back as new or existing exercise).
 - Total session duration is computed from items, never stored.
+- Implementation (Phase 5): `src/domain/session` (snapshot type, zod schemas, source state, sorting/search), `src/features/sessions` (api, queries, list, session page, item editor). The exercise form panels are shared through `features/exercises/exerciseEditing.tsx`. Session fields autosave with `src/lib/useValueAutosave.ts` (debounced, flush on hide/unmount); item edits save on blur; reorder is optimistic. The exercise editor accepts `?back=/sessions/…` to return to a session.
 
 ## 10. Cross-cutting
 - **Auth**: Supabase email + password; without env variables the app runs in *local preview mode* (no login, banner shown); public sign-ups disabled in the Supabase dashboard (single user). Every query is protected by RLS, so the public anon/publishable key is safe in the frontend. The service-role key is never used in the app or committed.

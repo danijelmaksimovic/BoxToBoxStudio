@@ -59,6 +59,8 @@ export type ExerciseAttachment = {
 export type ExerciseDetail = {
   id: string
   updatedAt: string
+  /** latest change of the exercise or its board: the library version a session copy refers to */
+  versionAt: string
   fields: ExerciseFields
   board: { id: string; legendId: string | null; document: BoardDocument }
   attachments: ExerciseAttachment[]

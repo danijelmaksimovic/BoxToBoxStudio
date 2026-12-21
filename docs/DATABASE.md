@@ -1,4 +1,4 @@
-# BOX TO BOX – Database v1.3 (legends, boards and exercises migrated; session tables still draft)
+# BOX TO BOX – Database v1.4 (legends, boards, exercises and training sessions migrated)
 
 Postgres on Supabase. Applied in Phases 2–5 as migrations in `supabase/migrations/`; this file is the reference and is updated with every migration.
 
@@ -6,6 +6,7 @@ Postgres on Supabase. Applied in Phases 2–5 as migrations in `supabase/migrati
 |---|---|---|
 | `20261214120000_legends.sql` | 2 | enums `symbol_shape`, `line_style`; tables `legends`, `legend_categories`, `legend_symbols`; RLS; legend RPCs (§8) |
 | `20261217120000_boards.sql` | 3 | enum `pitch_type`; table `boards`; `board_document_is_valid()`; trigger `prepare_board`; real `legend_symbol_usage` |
+| `20261222120000_sessions.sql` | 5 | tables `training_sessions`, `session_exercises`; `session_snapshot_is_valid()`; trigger `prepare_session_exercise`; RPCs `reorder_session_items`, `duplicate_training_session`; `legend_symbol_usage` counts session items |
 | `20261221120000_exercises.sql` | 4 | `boards.kind`; tables `exercise_categories` (+ 11 system rows), `exercises`, `exercise_attachments`; triggers; RPCs `create_exercise`, `duplicate_exercise`, `delete_exercise`; Storage bucket `attachments` + policies |
 
 Migrations are tested locally against Postgres in WASM (PGlite, `supabase/tests/`) with stub `auth` and `storage` schemas – no Docker needed.
@@ -110,12 +111,17 @@ Trigger `prepare_exercise` normalizes tags and checks board and category ownersh
 | session_id | uuid → training_sessions on delete cascade | |
 | position | int | unique (session_id, position) deferrable |
 | source_exercise_id | uuid → exercises on delete set null | link to the library original (may be soft-deleted) |
-| snapshot | jsonb not null | exercise fields + full board document + legend id at the time of adding; validated by `pg_jsonschema` |
-| duration_min | smallint 1–300 | session-specific duration |
+| snapshot | jsonb not null | copy of the exercise: `{ schemaVersion: 1, fields, legendId, document }` (fields = all exercise form fields, document = full board document); checked by `session_snapshot_is_valid()` (object ≤ 1.1 MB, title 1–120, valid board document) |
+| symbol_ids | uuid[] | derived from the snapshot board by the trigger (GIN index), used for symbol usage |
+| duration_min | smallint 1–300 null | session-specific duration (starts as the exercise duration) |
 | session_notes | text ≤ 2 000 | |
-| snapshot_taken_at | timestamptz | shown as "verzija od …" |
+| snapshot_taken_at | timestamptz | the library version the copy reflects (later of exercise/board `updated_at`); shown as "verzija od …" |
 
-Total session duration = `sum(duration_min)` (computed in queries/UI, not stored).
+- Trigger `prepare_session_exercise`: validates the snapshot (`invalid_snapshot`), checks that the session (`session_not_found`) and the source exercise (`exercise_not_found`) belong to the owner, appends at the end when `position` is null, limits a session to 50 items (`session_item_limit`), derives `symbol_ids`.
+- Snapshots do not include image attachments (they stay with the library exercise).
+- UI states: "izmenjena u biblioteci" = source `updated_at` (exercise or its board) later than `snapshot_taken_at`; "original obrisan" = source soft-deleted; "samo u treningu" = no source.
+
+Total session duration = `sum(duration_min)` (computed in the app, not stored).
 
 ## 3. Board document (JSONB, schemaVersion 1)
 ```ts
@@ -195,7 +201,7 @@ All `security invoker` (RLS applies); `execute` granted to `authenticated` only.
 | `delete_legend(p_legend_id)` | soft delete; moves the default to another legend | `last_legend`, `legend_not_found` |
 | `delete_legend_category(p_category_id)` | deletes an empty category | `custom_category_protected`, `category_not_empty` |
 | `reorder_legend_symbols(uuid[])`, `reorder_legend_categories(uuid[])` | sort_order = array position | – |
-| `legend_symbol_usage(uuid[]) → (symbol_id, usage)` | number of not-deleted boards whose `symbol_ids` contain the symbol (Phase 3; session snapshots are added in Phase 5) | – |
+| `legend_symbol_usage(uuid[]) → (symbol_id, usage)` | number of not-deleted boards plus items of not-deleted sessions whose `symbol_ids` contain the symbol | – |
 
 Legend export file (`*.legend.json`): `{ format: "box-to-box.legend", version: 1, exportedAt, legend, categories[{key, name, systemKey, sortOrder}], symbols[{categoryKey, …appearance}] }` – no ids or owner, so it imports into any account. Validated by zod (`legendExportSchema`) with a per-item error list before anything is written.
 
@@ -207,3 +213,13 @@ All `security invoker` (RLS applies); `execute` granted to `authenticated` only.
 | `create_exercise(title, category_id, legend_id, document) → uuid` | creates the exercise board (`kind = 'exercise'`) and the exercise in one transaction | `legend_not_found`, `category_not_found`, `invalid_board_document` |
 | `duplicate_exercise(id, title) → uuid` | copies the exercise fields and its board | `exercise_not_found` |
 | `delete_exercise(id)` | soft-deletes the exercise and its board | `exercise_not_found` |
+
+## 10. Session functions (Phase 5)
+All `security invoker` (RLS applies); `execute` granted to `authenticated` only.
+
+| Function | Purpose | Errors |
+|---|---|---|
+| `reorder_session_items(session_id, ids[])` | sets positions 0…n-1 in the given order (every item exactly once) and touches the session | `session_not_found`, `invalid_order` |
+| `duplicate_training_session(id, title) → uuid` | copies the session fields and all items with their snapshots | `session_not_found` |
+
+Adding, editing and removing items, refresh from the library and "save to library" are plain table writes under RLS + the trigger above.

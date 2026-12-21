@@ -1,5 +1,14 @@
 # BOX TO BOX – Changelog
 
+## 2026-12-22 – Phase 5: Training Planner (awaiting approval)
+- Migration `20261222120000_sessions.sql`: `training_sessions`, `session_exercises` (snapshot JSONB with validation, derived symbol ids, 50 items per session), trigger `prepare_session_exercise`, RPCs `reorder_session_items` and `duplicate_training_session`; `legend_symbol_usage` now also counts session items. 5 PGlite DB tests.
+- Session domain (`src/domain/session`): snapshot model, schemas, library-source state, sorting and search (+ unit tests).
+- `/sessions` list (search, duplicate, delete) and `/sessions/:id` planner: fields with autosave, add from library, "Nova vežba" (returns to the session), drag-to-reorder, per-item duration and notes, live total, "Osveži iz biblioteke", "Sačuvaj u biblioteku" (original or new), remove.
+- `/sessions/:id/items/:itemId`: board + form editor for the session copy (library unchanged unless saved back).
+- Dashboard "Poslednji treninzi"; the symbol delete warning mentions boards, exercises and sessions.
+- Removed the "module in development" placeholder (all navigation modules now exist).
+- Deviations from the Phase 0 draft: no `pg_jsonschema` (SQL function check), snapshots exclude image attachments.
+
 ## 2026-12-21 – Phase 4: Exercise Library (approved)
 - Action menus (⋮) are rendered over the page, so cards no longer cut them off (owner feedback).
 - Migration `20261221120000_exercises.sql`: `boards.kind`, `exercise_categories` (11 system categories), `exercises`, `exercise_attachments`, ownership/normalization triggers, RPCs `create_exercise` / `duplicate_exercise` / `delete_exercise`, private Storage bucket `attachments` with owner-folder policies. 6 PGlite DB tests (stub `storage` schema added to the harness).

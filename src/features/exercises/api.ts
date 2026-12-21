@@ -54,7 +54,7 @@ const summaryRow = z
   )
 
 const DETAIL_COLUMNS =
-  'id, title, category_id, age_group, players_min, players_max, duration_min, area_length_m, area_width_m, equipment, tags, objective, organization, instructions, coaching_points, variations, progressions, notes, updated_at, board:boards(id, legend_id, document), attachments:exercise_attachments(id, storage_path, mime_type, size_bytes, caption, sort_order, created_at)'
+  'id, title, category_id, age_group, players_min, players_max, duration_min, area_length_m, area_width_m, equipment, tags, objective, organization, instructions, coaching_points, variations, progressions, notes, updated_at, board:boards(id, legend_id, document, updated_at), attachments:exercise_attachments(id, storage_path, mime_type, size_bytes, caption, sort_order, created_at)'
 
 const attachmentRow = z
   .object({
@@ -92,7 +92,7 @@ const detailRow = z
     variations: z.string(),
     progressions: z.string(),
     notes: z.string(),
-    board: z.object({ id: z.string(), legend_id: z.string().nullable(), document: z.unknown() }),
+    board: z.object({ id: z.string(), legend_id: z.string().nullable(), document: z.unknown(), updated_at: z.string() }),
     attachments: z.array(attachmentRow),
   })
   .transform((r): ExerciseDetail => {
@@ -101,6 +101,7 @@ const detailRow = z
     return {
       id: r.id,
       updatedAt: r.updated_at,
+      versionAt: latest(r.updated_at, r.board.updated_at),
       fields: {
         title: r.title,
         categoryId: r.category_id,
@@ -126,6 +127,9 @@ const detailRow = z
         .map(({ createdAt: _, ...a }) => a),
     }
   })
+
+/** The later of two timestamps (ISO strings from Postgres). */
+export const latest = (a: string, b: string) => (Date.parse(a) >= Date.parse(b) ? a : b)
 
 function parse<T>(schema: z.ZodType<T>, row: unknown): T {
   const parsed = schema.safeParse(row)

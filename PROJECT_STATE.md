@@ -6,8 +6,8 @@
 **Rules:** one phase at a time; next phase only after the owner's explicit approval. Communication in Serbian, code/identifiers in English.
 
 ## Current phase
-**Phase 4 – Exercise Library: approved by owner 2026-12-21, merged into `main` and pushed.**
-Phase 5 (Training Planner) not started – requires explicit approval.
+**Phase 5 – Training Planner: implemented on branch `phase-5`, awaiting the owner's approval.**
+Owner must apply migration `20261222120000_sessions.sql` in Supabase before testing. Phase 6 (Animation) not started – requires explicit approval.
 
 ## Phases
 - [x] Phase 0 – Architecture, schema, documentation, environment (approved 2026-12-14)
@@ -15,7 +15,7 @@ Phase 5 (Training Planner) not started – requires explicit approval.
 - [x] Phase 2 – Custom Legend Builder (approved 2026-12-14)
 - [x] Phase 3 – Tactical Board (approved 2026-12-17)
 - [x] Phase 4 – Exercise Library (approved 2026-12-21)
-- [ ] Phase 5 – Training Planner
+- [ ] Phase 5 – Training Planner (implemented, awaiting approval)
 - [ ] Phase 6 – Animation System
 - [ ] Phase 7 – Export & PWA improvements
 - [ ] Phase 8 – Final QA & deployment
@@ -75,7 +75,14 @@ Phase 5 (Training Planner) not started – requires explicit approval.
 - `BoardEditor` panels/tabs, generic `useAutosave`; board list shows standalone boards only; dashboard recent exercises/boards.
 - Tests: 89 Vitest (incl. exercise UI with mocked API), 32 Playwright e2e (new exercise.spec.ts).
 
+## Completed in Phase 5 (awaiting approval)
+- Migration `20261222120000_sessions.sql` + 5 DB tests (append/reorder/invalid snapshot, copy kept after library delete, duplicate, symbol usage, RLS).
+- Session domain `src/domain/session` + 4 unit tests.
+- `/sessions` list, `/sessions/:id` planner, `/sessions/:id/items/:itemId` item editor, add-from-library dialog, "Nova vežba" round trip, refresh/save-to-library, dashboard recent sessions.
+- Tests: 104 Vitest (incl. 6 planner UI tests with mocked API), 32 Playwright e2e.
+
 ## Blockers / owner actions
+- **Phase 5 migration `20261222120000_sessions.sql` must be run in the Supabase SQL Editor** before the planner works with the real database.
 - Phase 2 and Phase 3 migrations applied (boards verified 2026-12-21: table exists, anon denied). Cloudflare env variables set, production connects to the database (owner, 2026-12-21).
 - Phase 4 migration applied and exercises tested by the owner, including duplicate (2026-12-21). Card menus fixed after owner feedback (menus are now rendered over the page).
 - ~~Supabase project + user + `.env.local`~~ – done 2026-12-14: publishable key, auth healthy, public sign-up disabled, email provider on (verified). Owner logs in with the real account; production on Cloudflare connects to the database (2026-12-21).
@@ -83,8 +90,10 @@ Phase 5 (Training Planner) not started – requires explicit approval.
 
 ## Known issues / limitations
 - Login with the real Supabase project: redirect to /login and the wrong-credentials message verified locally; successful login is confirmed by the owner (Claude does not enter real passwords).
-- Main JS bundle 693 kB (204 kB gzip) → Vite size warning. Dashboard, legends, boards and exercises are lazy chunks; the main chunk is React, router, Supabase, zod and react-query. Acceptable for the < 3 s target; revisit in Phase 8.
-- Symbol usage counts boards only (including exercise boards); session snapshots are added in Phase 5.
+- Main JS bundle 695 kB (205 kB gzip) → Vite size warning. Dashboard, legends, boards, exercises and sessions are lazy chunks; the main chunk is React, router, Supabase, zod and react-query. Acceptable for the < 3 s target; revisit in Phase 8.
+- Session exercises are copies: image attachments are not copied, the library exercise keeps them.
+- "Nova vežba" from a session opens the library editor; the session copy is refreshed when you return with "Nazad". If you leave another way, use "Osveži iz biblioteke" on the item.
+- Sessions are tested against mocks and PGlite, not the real Supabase project – please test with the real account after the migration.
 - Exercise list and dashboard load each board document for the previews; fine for a personal library (hundreds of exercises), revisit if it grows large.
 - Image upload, signed links and duplicate-with-images are tested against mocks and the DB policies, not against the real Storage – please test with the real account.
 - Images are uploaded as they are (no resizing); large photos take longer on mobile data.
@@ -93,4 +102,4 @@ Phase 5 (Training Planner) not started – requires explicit approval.
 - Service worker registers in Playwright Chromium; the Claude in-app browser pane refuses SW registration (pane limitation). Real-device install (iPhone, Android) to be checked after deployment.
 
 ## Next approved task
-None. Phase 5 (Training Planner) starts only after the owner's explicit approval.
+None. Phase 5 awaits the owner's approval; Phase 6 (Animation) starts only after explicit approval.

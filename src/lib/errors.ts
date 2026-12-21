@@ -25,6 +25,10 @@ const DB_ERRORS: Record<string, MessageKey> = {
   exercise_not_found: 'errors.notFound',
   attachment_limit: 'errors.attachmentLimit',
   invalid_attachment_path: 'errors.validation',
+  session_not_found: 'errors.notFound',
+  invalid_snapshot: 'errors.validation',
+  invalid_order: 'errors.validation',
+  session_item_limit: 'errors.sessionItemLimit',
 }
 
 type ErrorLike = { message?: string; code?: string; name?: string }

@@ -7,6 +7,9 @@ import { BoardPreview } from '@/features/board/editor/BoardCanvas'
 import { useBoards } from '@/features/board/queries'
 import { exerciseMeta } from '@/features/exercises/meta'
 import { useExercises } from '@/features/exercises/queries'
+import { filterSessions } from '@/domain/session/session'
+import { formatSessionDate, sessionMeta } from '@/features/sessions/format'
+import { useSessions } from '@/features/sessions/queries'
 import { Spinner } from '@/ui/Spinner'
 import { Card } from '@/ui/Card'
 import { EmptyState } from '@/ui/EmptyState'
@@ -20,7 +23,8 @@ const QUICK_ACTIONS: { to: string; label: MessageKey; icon: typeof Layers; prima
   { to: '/legends', label: 'dashboard.manageLegends', icon: Shapes },
 ]
 
-type RecentItem = { id: string; to: string; title: string; detail: string; board: BoardDocument | null }
+/** board: preview of the board; undefined = no preview column (sessions) */
+type RecentItem = { id: string; to: string; title: string; detail: string; board?: BoardDocument | null }
 
 function RecentCard({ title, empty, icon: Icon, items, pending }: { title: MessageKey; empty: MessageKey; icon: typeof Layers; items?: RecentItem[]; pending?: boolean }) {
   return (
@@ -35,9 +39,11 @@ function RecentCard({ title, empty, icon: Icon, items, pending }: { title: Messa
           {items.map((item) => (
             <li key={item.id}>
               <Link to={item.to} className="flex items-center gap-3 rounded-lg p-2 hover:bg-surface-2">
-                <span className="w-16 shrink-0 overflow-hidden rounded-md bg-surface-2">
-                  {item.board ? <BoardPreview document={item.board} className="aspect-[3/2] w-full" /> : <span className="block aspect-[3/2]" />}
-                </span>
+                {item.board !== undefined && (
+                  <span className="w-16 shrink-0 overflow-hidden rounded-md bg-surface-2">
+                    {item.board ? <BoardPreview document={item.board} className="aspect-[3/2] w-full" /> : <span className="block aspect-[3/2]" />}
+                  </span>
+                )}
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-medium">{item.title}</span>
                   {item.detail && <span className="block truncate text-xs text-muted">{item.detail}</span>}
@@ -56,11 +62,21 @@ function RecentCard({ title, empty, icon: Icon, items, pending }: { title: Messa
 const RECENT_COUNT = 5
 
 function RecentFromDatabase() {
+  const sessions = useSessions()
   const exercises = useExercises()
   const boards = useBoards()
   const newest = [...(exercises.data ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, RECENT_COUNT)
   return (
     <>
+      <RecentCard
+        title="dashboard.recentSessions"
+        empty="dashboard.emptySessions"
+        icon={CalendarDays}
+        pending={sessions.isPending}
+        items={filterSessions(sessions.data ?? [], '')
+          .slice(0, RECENT_COUNT)
+          .map((s) => ({ id: s.id, to: `/sessions/${s.id}`, title: s.title, detail: `${formatSessionDate(s.sessionDate)} · ${sessionMeta(s)}` }))}
+      />
       <RecentCard
         title="dashboard.recentExercises"
         empty="dashboard.emptyExercises"
@@ -114,9 +130,9 @@ export function DashboardPage() {
       </section>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <RecentCard title="dashboard.recentSessions" empty="dashboard.emptySessions" icon={CalendarDays} />
         {status === 'local' ? (
           <>
+            <RecentCard title="dashboard.recentSessions" empty="dashboard.emptySessions" icon={CalendarDays} />
             <RecentCard title="dashboard.recentExercises" empty="dashboard.emptyExercises" icon={BookOpen} />
             <RecentCard title="dashboard.recentBoards" empty="dashboard.emptyBoards" icon={Layers} />
           </>
