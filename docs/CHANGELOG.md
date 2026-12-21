@@ -1,6 +1,6 @@
 # BOX TO BOX – Changelog
 
-## 2026-12-21 – Phase 8: Final QA (awaiting approval)
+## 2026-12-21 – Phase 8: Final QA (approved)
 - Security: database audit test over all migrations; security headers and strict Content-Security-Policy (`public/_headers`, applied by Cloudflare and `vite preview`); inline theme script moved to `public/theme.js`; zod without code generation (`jitless`).
 - Performance: libraries in separate long-cached files, strict module execution order; measurements in `docs/FINAL_REPORT.md`.
 - After a deploy, a tab with an older version reloads once instead of showing an error; autosave resends when the connection returns.

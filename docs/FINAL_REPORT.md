@@ -1,7 +1,7 @@
 # BOX TO BOX – Final project report (MVP, Phase 8)
 
 **Product:** BOX TO BOX – Football Coaching & Training Platform, a PWA for one coach (data model ready for more users).
-**State:** Phases 0–7 approved and live on Cloudflare Pages from `main`. Phase 8 (final QA) is done on branch `phase-8` and awaits the owner's approval.
+**State:** Phases 0–7 approved and live on Cloudflare Pages from `main`. Phase 8 (final QA) approved 2026-12-21; all phases complete.
 How to run and maintain it: [MAINTENANCE.md](MAINTENANCE.md).
 
 ## 1. What was delivered

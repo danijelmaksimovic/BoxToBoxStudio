@@ -6,8 +6,8 @@
 **Rules:** one phase at a time; next phase only after the owner's explicit approval. Communication in Serbian, code/identifiers in English.
 
 ## Current phase
-**Phase 8 – Final QA & deployment: done on branch `phase-8`, awaiting the owner's approval.** Not merged into `main`, not pushed. No database migration. Final report: `docs/FINAL_REPORT.md`; running and maintenance: `docs/MAINTENANCE.md`.
-All planned phases are then complete; further work only on the owner's request.
+**Phase 8 – Final QA & deployment: approved by owner 2026-12-21, merged into `main` and pushed.** No database migration. Final report: `docs/FINAL_REPORT.md`; running and maintenance: `docs/MAINTENANCE.md`.
+All planned phases (0–8) are complete. MVP is in production use; further work only on the owner's request.
 
 ## Phases
 - [x] Phase 0 – Architecture, schema, documentation, environment (approved 2026-12-14)
@@ -18,7 +18,7 @@ All planned phases are then complete; further work only on the owner's request.
 - [x] Phase 5 – Training Planner (approved 2026-12-22)
 - [x] Phase 6 – Animation System (approved 2026-12-23)
 - [x] Phase 7 – Export & PWA improvements (approved 2026-12-21)
-- [ ] Phase 8 – Final QA & deployment (done, awaiting approval)
+- [x] Phase 8 – Final QA & deployment (approved 2026-12-21)
 
 ## Key decisions (approved 2026-12-14)
 - Stack: React + TS + Vite + Tailwind; Supabase (Postgres, Auth, Storage); Cloudflare Pages hosting.
@@ -136,4 +136,4 @@ All planned phases are then complete; further work only on the owner's request.
 - Service worker registers in Playwright Chromium; the Claude in-app browser pane refuses SW registration (pane limitation). Real-device install (iPhone, Android) to be checked after deployment.
 
 ## Next approved task
-Owner review of Phase 8. Real-device checks (touch, share sheet, iPhone saving, install, offline) are owner steps (FINAL_REPORT §2).
+None – all phases approved. Owner steps: real-device checks (touch, share sheet, iPhone saving, install, offline; FINAL_REPORT §2), check login and exercise images on the live site after this deploy (new CSP), first monthly backup (MAINTENANCE.md §5).
