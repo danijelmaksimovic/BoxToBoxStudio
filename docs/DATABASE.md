@@ -1,12 +1,13 @@
-# BOX TO BOX – Database v1.4 (legends, boards, exercises and training sessions migrated)
+# BOX TO BOX – Database v1.5 (legends, boards, exercises, training sessions and animation checks migrated)
 
-Postgres on Supabase. Applied in Phases 2–5 as migrations in `supabase/migrations/`; this file is the reference and is updated with every migration.
+Postgres on Supabase. Applied in Phases 2–6 as migrations in `supabase/migrations/`; this file is the reference and is updated with every migration.
 
 | Migration | Phase | Content |
 |---|---|---|
 | `20261214120000_legends.sql` | 2 | enums `symbol_shape`, `line_style`; tables `legends`, `legend_categories`, `legend_symbols`; RLS; legend RPCs (§8) |
 | `20261217120000_boards.sql` | 3 | enum `pitch_type`; table `boards`; `board_document_is_valid()`; trigger `prepare_board`; real `legend_symbol_usage` |
 | `20261222120000_sessions.sql` | 5 | tables `training_sessions`, `session_exercises`; `session_snapshot_is_valid()`; trigger `prepare_session_exercise`; RPCs `reorder_session_items`, `duplicate_training_session`; `legend_symbol_usage` counts session items |
+| `20261223120000_animations.sql` | 6 | `board_document_is_valid()` also checks animations: ≤ 50 steps, step `id`, `durationMs` 100–10 000, `transforms` object of `{x, y}` numbers, `ballCarrier` object |
 | `20261221120000_exercises.sql` | 4 | `boards.kind`; tables `exercise_categories` (+ 11 system rows), `exercises`, `exercise_attachments`; triggers; RPCs `create_exercise`, `duplicate_exercise`, `delete_exercise`; Storage bucket `attachments` + policies |
 
 Migrations are tested locally against Postgres in WASM (PGlite, `supabase/tests/`) with stub `auth` and `storage` schemas – no Docker needed.
@@ -160,7 +161,9 @@ type AnimationStep = { id: string; durationMs: number;
                        transforms: Record<string, { x: number; y: number; rotation?: number }>;  // only moved elements
                        ballCarrier?: Record<string, string | null> }                              // ballId → playerId
 ```
-Limits: ≤ 500 elements, ≤ 50 steps per animation, ≤ 10 animations per board, document ≤ 1 MB.
+Limits: ≤ 500 elements, ≤ 50 steps per animation, ≤ 10 animations per board, step duration 100–10 000 ms, document ≤ 1 MB.
+
+Animation semantics (Phase 6, `src/domain/board/animation.ts`): state 0 = the board as drawn; state k = state k-1 with the poses of step k applied. Only symbols, texts and step markers move. `ballCarrier` holds from its step until changed (`null` = released, the ball stays where it was); a carried ball sits next to its player. Lines whose start/end lies on a player follow that player (implicit, computed from the board; the draft `attach` field is not used); a run arrow disappears when the player reaches its end. Playback eases each element from state k-1 to k. Animations are part of the board document, so exercise boards and session snapshots carry them automatically.
 
 ## 4. Data-integrity rules
 | Situation | Rule |

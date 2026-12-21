@@ -60,6 +60,7 @@ UI language: Serbian (Latin script); English prepared, not shipped in MVP.
 - Playback: play, pause, previous/next step, restart, speed 0.5× / 1× / 1.5× / 2×; full-screen presentation mode.
 - Arrows attached to players follow them; elements not moved in a step keep their previous position.
 - Saved with the board; included in session snapshots.
+- **Implemented (Phase 6):** "Animacija" button in every board editor (boards, exercises, session exercises, scratch board). Step buttons "Početak, 1, 2 …" + "Dodaj korak"; in a step, drag/rotate players, ball, text and step markers (the arrows and zones stay; arrows starting/ending on a player follow him). Ball: select the ball → "Lopta kod" a player (or Slobodna), or select a player → "Lopta ovom igraču" (a pass). Step menu: duplicate, earlier/later, delete; duration 0,5–5 s. Playback: play/pause, restart, previous/next, speed 0,5×–2×; "Prikaz preko celog ekrana" (browser full screen where allowed, Esc closes). Up to 10 named animations per board (new, rename, delete). Undo/redo cover animation changes. Keyboard: Space play/pause, arrows move the selection or change the step.
 
 ## 9. Export & print (Phase 7)
 - Board → PNG (2× resolution, transparent or pitch background).

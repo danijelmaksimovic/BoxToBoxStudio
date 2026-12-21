@@ -91,6 +91,25 @@ describe('boards', () => {
     await expect(insertBoard(ALICE, legendId, createBoardDocument(), '  ')).rejects.toThrow(/check|invalid_board_document/)
   })
 
+  it('accepts animations and rejects malformed steps', async () => {
+    const { legendId, symbolIds } = await setup()
+    const doc = docWith(legendId, symbolIds)
+    const step = { id: 's1', durationMs: 1500, transforms: { 'el-0': { x: 20, y: 30, rotation: 0 } }, ballCarrier: { 'el-1': 'el-0' } }
+    doc.animations = [{ id: 'a1', name: 'Napad', steps: [step] }]
+    await expect(insertBoard(ALICE, legendId, doc)).resolves.toBeTruthy()
+    const variants: unknown[] = [
+      { ...step, durationMs: 0 },
+      { ...step, transforms: [] },
+      { ...step, transforms: { 'el-0': { x: 'a', y: 1 } } },
+      { ...step, ballCarrier: 'el-0' },
+      'step',
+    ]
+    for (const bad of variants) {
+      await expect(insertBoard(ALICE, legendId, { ...doc, animations: [{ id: 'a1', name: 'Napad', steps: [bad] }] })).rejects.toThrow(/check|invalid_board_document/)
+    }
+    await expect(insertBoard(ALICE, legendId, { ...doc, animations: [{ id: 'a1', name: 'Napad', steps: Array(51).fill(step) }] })).rejects.toThrow(/check|invalid_board_document/)
+  })
+
   it('isolates users and refuses another user’s legend', async () => {
     const { legendId } = await setup()
     await insertBoard(ALICE, legendId, createBoardDocument())

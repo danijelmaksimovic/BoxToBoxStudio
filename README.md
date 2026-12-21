@@ -17,10 +17,10 @@ React 19 · TypeScript 6 · Vite 8 · Tailwind CSS 4 · React Router · Supabase
 ## Local development
 Requirements: Node.js ≥ 22 (LTS).
 
-22`bash
+222bash
 npm install
 npm run dev            # http://localhost:5173
-```
+2``
 
 Without `.env.local` the app runs in **local preview mode** (no login, nothing is saved, a banner says so).
 

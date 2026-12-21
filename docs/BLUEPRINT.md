@@ -90,6 +90,7 @@ The board is a **versioned JSON document** stored in `boards.document` (see DATA
 
 ## 8. Animation (Phase 6)
 Stored inside the board document: `animations[]` → `steps[]`. Step 0 is the static board. Each step stores the target position/rotation only for elements that move, plus ball possession (`ballCarrier`: ball follows a player). Playback linearly interpolates between steps; lines attached to elements follow them. Play/pause, speed 0.5×–2×, step-by-step. Path-following along drawn curves is post-MVP. No player/ball logic is duplicated: the same renderer draws interpolated documents.
+Implementation (Phase 6): `src/domain/board/animation.ts` (states, timeline `frameAt`/`stepDocument`, step editing) and `src/features/board/animation` (`useAnimationEditor`, `AnimationBar`, `PresentationView`). Animation mode reuses the board interaction on a second editor store that holds the board at the selected step (non-movable elements locked, movable ones drawn on top); each finished change is turned into step poses and committed to the main store, so undo/redo and autosave work unchanged.
 
 ## 9. Exercises and sessions
 - Creating an exercise creates its board automatically (1:1). The board editor is embedded in the exercise editor.

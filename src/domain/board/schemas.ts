@@ -84,6 +84,13 @@ const elementSchema = z.discriminatedUnion('kind', [
   z.object({ ...base, kind: z.literal('step'), x: coord, y: coord, value: z.number().int().min(0).max(999), color }),
 ])
 
+const stepSchema = z.object({
+  id,
+  durationMs: z.number().int().min(100).max(10000),
+  transforms: z.record(id, z.object({ x: coord, y: coord, rotation: z.number().finite().optional() })),
+  ballCarrier: z.record(id, id.nullable()).optional(),
+})
+
 export const boardDocumentSchema = z.object({
   schemaVersion: z.literal(BOARD_SCHEMA_VERSION),
   pitch: z.object({
@@ -94,7 +101,7 @@ export const boardDocumentSchema = z.object({
     surface: z.enum(SURFACES),
   }),
   elements: z.array(elementSchema).max(MAX_ELEMENTS),
-  animations: z.array(z.object({ id, name: z.string().max(60), steps: z.array(z.unknown()).max(50) })).max(10),
+  animations: z.array(z.object({ id, name: z.string().max(60), steps: z.array(stepSchema).max(50) })).max(10),
 })
 
 /**

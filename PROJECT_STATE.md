@@ -6,8 +6,8 @@
 **Rules:** one phase at a time; next phase only after the owner's explicit approval. Communication in Serbian, code/identifiers in English.
 
 ## Current phase
-**Phase 5 – Training Planner: approved by owner 2026-12-22, merged into `main` and pushed.**
-Owner must apply migration `20261222120000_sessions.sql` in Supabase before testing. Phase 6 (Animation) not started – requires explicit approval.
+**Phase 6 – Animation System: implemented on branch `phase-6`, awaiting the owner's approval.**
+Owner must apply migration `20261223120000_animations.sql` in Supabase. Phase 7 (Export & PWA) not started – requires explicit approval.
 
 ## Phases
 - [x] Phase 0 – Architecture, schema, documentation, environment (approved 2026-12-14)
@@ -16,7 +16,7 @@ Owner must apply migration `20261222120000_sessions.sql` in Supabase before test
 - [x] Phase 3 – Tactical Board (approved 2026-12-17)
 - [x] Phase 4 – Exercise Library (approved 2026-12-21)
 - [x] Phase 5 – Training Planner (approved 2026-12-22)
-- [ ] Phase 6 – Animation System
+- [ ] Phase 6 – Animation System (implemented, awaiting approval)
 - [ ] Phase 7 – Export & PWA improvements
 - [ ] Phase 8 – Final QA & deployment
 
@@ -81,16 +81,25 @@ Owner must apply migration `20261222120000_sessions.sql` in Supabase before test
 - `/sessions` list, `/sessions/:id` planner, `/sessions/:id/items/:itemId` item editor, add-from-library dialog, "Nova vežba" round trip, refresh/save-to-library, dashboard recent sessions.
 - Tests: 104 Vitest (incl. 6 planner UI tests with mocked API), 32 Playwright e2e.
 
+## Completed in Phase 6 (awaiting approval)
+- Animation domain `src/domain/board/animation.ts` + 5 unit tests; zod validation of steps.
+- Migration `20261223120000_animations.sql` + 1 DB test (valid animation accepted, malformed steps rejected).
+- Animation mode in the board editor, ball possession, playback, full-screen presentation.
+- Tests: 110 Vitest, 35 Playwright e2e (new animation.spec.ts).
+
 ## Blockers / owner actions
-- **Phase 5 migration `20261222120000_sessions.sql` must be run in the Supabase SQL Editor** – not applied yet (checked 2026-12-22: `training_sessions` missing). Until then the Treninzi page shows a load error.
+- **Phase 6 migration `20261223120000_animations.sql` must be run in the Supabase SQL Editor**. Without it boards still save; the database just does not re-check animation steps.
+- Phase 5 migration `20261222120000_sessions.sql` applied (verified 2026-12-23: `training_sessions` exists, anon denied).
 - Phase 2 and Phase 3 migrations applied (boards verified 2026-12-21: table exists, anon denied). Cloudflare env variables set, production connects to the database (owner, 2026-12-21).
 - Phase 4 migration applied and exercises tested by the owner, including duplicate (2026-12-21). Card menus fixed after owner feedback (menus are now rendered over the page).
 - ~~Supabase project + user + `.env.local`~~ – done 2026-12-14: publishable key, auth healthy, public sign-up disabled, email provider on (verified). Owner logs in with the real account; production on Cloudflare connects to the database (2026-12-21).
 - ~~Cloudflare Pages project connected to the repo~~ – done 2026-12-14, production build from `main` succeeds (owner confirmed). Real-device install check still pending.
 
 ## Known issues / limitations
+- Animation: movement is a straight line between steps (no curved runs, post-MVP). Only players, ball, text and step markers move; arrows and zones stay, except that an arrow starting or ending on a player follows him. Drag in a step is checked with mouse in e2e; touch drag uses the same code as the board – please test on iPhone and Android.
+- Animation: full-screen uses the browser full screen where allowed; on iPhone (Safari does not allow it for pages) the presentation covers the app window instead.
 - Login with the real Supabase project: redirect to /login and the wrong-credentials message verified locally; successful login is confirmed by the owner (Claude does not enter real passwords).
-- Main JS bundle 695 kB (205 kB gzip) → Vite size warning. Dashboard, legends, boards, exercises and sessions are lazy chunks; the main chunk is React, router, Supabase, zod and react-query. Acceptable for the < 3 s target; revisit in Phase 8.
+- Main JS bundle 701 kB (206 kB gzip) → Vite size warning. Dashboard, legends, boards, exercises and sessions are lazy chunks; the main chunk is React, router, Supabase, zod and react-query. Acceptable for the < 3 s target; revisit in Phase 8.
 - Session exercises are copies: image attachments are not copied, the library exercise keeps them.
 - "Nova vežba" from a session opens the library editor; the session copy is refreshed when you return with "Nazad". If you leave another way, use "Osveži iz biblioteke" on the item.
 - Sessions are tested against mocks and PGlite, not the real Supabase project – please test with the real account after the migration.
@@ -102,4 +111,4 @@ Owner must apply migration `20261222120000_sessions.sql` in Supabase before test
 - Service worker registers in Playwright Chromium; the Claude in-app browser pane refuses SW registration (pane limitation). Real-device install (iPhone, Android) to be checked after deployment.
 
 ## Next approved task
-None. Phase 6 (Animation) starts only after the owner's explicit approval.
+None. Phase 6 awaits the owner's approval; Phase 7 (Export & PWA) starts only after explicit approval.

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { ArrowLeft, Maximize, Minus, Plus, Redo2, RefreshCw, SlidersHorizontal, Undo2 } from 'lucide-react'
+import { ArrowLeft, Clapperboard, Maximize, Minus, Pencil, Plus, Redo2, RefreshCw, SlidersHorizontal, Undo2 } from 'lucide-react'
 import { t } from '@/i18n'
 import { cn } from '@/lib/cn'
 import { useMediaQuery } from '@/lib/useMediaQuery'
@@ -12,6 +12,8 @@ import { Dialog } from '@/ui/Dialog'
 import { IconButton } from '@/ui/IconButton'
 import { Menu, type MenuItem } from '@/ui/Menu'
 import { showToast } from '@/ui/toast'
+import { AnimationBar, AnimationHint, BallControl } from '../animation/AnimationBar'
+import { useAnimationEditor } from '../animation/useAnimationEditor'
 import { selectionActions } from './actions'
 import { BoardCanvas } from './BoardCanvas'
 import { finishPolygon, zoomAt } from './interaction'
@@ -51,7 +53,7 @@ export function BoardEditor(props: BoardEditorProps) {
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement && (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.isContentEditable)
 
-function useShortcuts(store: EditorStore) {
+function useShortcuts(store: EditorStore, animating: boolean) {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (isTyping(e.target) || document.querySelector('dialog[open]')) return
@@ -61,6 +63,8 @@ function useShortcuts(store: EditorStore) {
       const a = selectionActions(store)
       if (mod && key === 'z') s[e.shiftKey ? 'redo' : 'undo']()
       else if (mod && key === 'y') s.redo()
+      // the animation bar handles the other keys in animation mode
+      else if (animating) return
       else if (mod && key === 'd') a.duplicate()
       else if (mod && key === 'g') a[e.shiftKey ? 'ungroup' : 'group']()
       else if (mod && key === 'a') a.selectAll()
@@ -83,7 +87,7 @@ function useShortcuts(store: EditorStore) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [store])
+  }, [store, animating])
 }
 
 const BOARD_TAB = 'board'
@@ -144,7 +148,11 @@ function EditorLayout({ store, title, onTitleChange, legend, legends, legendId, 
   const isDesktop = useMediaQuery('(min-width: 1024px)')
   const { mobileTab, setMobileTab, sideTab, setSideTab } = usePanelTabs(store, panels)
   const mobilePanel = panels && !isDesktop ? panels.find((p) => p.id === mobileTab) : undefined
-  useShortcuts(store)
+  const [animating, setAnimating] = useState(false)
+  const anim = useAnimationEditor(store, animating)
+  /** the store the canvas works on: the board, or the board at the selected animation step */
+  const canvasStore = animating ? anim.stepStore : store
+  useShortcuts(store, animating)
 
   const outdated = useMemo(() => (legend ? outdatedElementIds({ ...store.getState().doc, elements }, legend).length : 0), [elements, legend, store])
 
@@ -185,7 +193,14 @@ function EditorLayout({ store, title, onTitleChange, legend, legends, legendId, 
         {status}
         <IconButton label={t('board.undo')} icon={<Undo2 className="size-5" />} disabled={!canUndo} onClick={() => s.undo()} />
         <IconButton label={t('board.redo')} icon={<Redo2 className="size-5" />} disabled={!canRedo} onClick={() => s.redo()} />
-        <div role="group" aria-label={t('board.mode')} className="mx-1 hidden rounded-lg bg-surface-2 p-0.5 text-sm md:flex">
+        <IconButton
+          label={animating ? t('board.animation.drawMode') : t('board.animation.mode')}
+          aria-pressed={animating}
+          icon={animating ? <Pencil className="size-5" /> : <Clapperboard className="size-5" />}
+          onClick={() => setAnimating((a) => !a)}
+          className={cn(animating && 'bg-accent-soft text-accent')}
+        />
+        <div role="group" aria-label={t('board.mode')} className={cn('mx-1 hidden rounded-lg bg-surface-2 p-0.5 text-sm', !animating && 'md:flex')}>
           {(['simple', 'advanced'] as const).map((m) => (
             <button
               key={m}
@@ -232,16 +247,21 @@ function EditorLayout({ store, title, onTitleChange, legend, legends, legendId, 
       )}
 
       <div className="relative flex min-h-0 flex-1">
-        <aside aria-label={t('board.symbols')} className="hidden w-64 shrink-0 overflow-y-auto border-r border-border bg-surface lg:block">
+        <aside aria-label={t('board.symbols')} className={cn('hidden w-64 shrink-0 overflow-y-auto border-r border-border bg-surface', !animating && 'lg:block')}>
           <Palette legend={legend} />
         </aside>
         <div className="relative min-w-0 flex-1 bg-surface-2">
-          <BoardCanvas />
-          <div className="pointer-events-none absolute inset-x-0 top-2 flex justify-center px-2">
-            <ToolHint />
-          </div>
+          <EditorContext.Provider value={canvasStore}>
+            <BoardCanvas key={animating ? 'animation' : 'board'} />
+          </EditorContext.Provider>
+          <div className="pointer-events-none absolute inset-x-0 top-2 flex justify-center px-2">{animating ? <AnimationHint anim={anim} /> : <ToolHint />}</div>
+          {animating && (
+            <div className="absolute bottom-2 left-2 max-w-[calc(100%-4.5rem)]">
+              <BallControl anim={anim} legend={legend} />
+            </div>
+          )}
           {/* floating, so the board does not move when the selection changes */}
-          {hasSelection && (
+          {hasSelection && !animating && (
             <div className="absolute bottom-2 left-2 flex max-w-[calc(100%-4.5rem)] items-center gap-1 rounded-xl border border-border bg-surface px-1 shadow-md lg:hidden">
               <SelectionActions compact />
               <button type="button" onClick={() => setPropsOpen(true)} className="h-11 shrink-0 rounded-lg px-2 text-sm font-medium text-accent">
@@ -250,22 +270,26 @@ function EditorLayout({ store, title, onTitleChange, legend, legends, legendId, 
             </div>
           )}
           <div className="absolute right-2 bottom-2 flex flex-col rounded-xl border border-border bg-surface shadow-md">
-            <IconButton label={t('board.zoomIn')} icon={<Plus className="size-5" />} onClick={() => zoomAt(store, frame, 1.4)} />
-            <IconButton label={t('board.zoomOut')} icon={<Minus className="size-5" />} onClick={() => zoomAt(store, frame, 1 / 1.4)} />
-            <IconButton label={t('board.fit')} icon={<Maximize className="size-5" />} onClick={() => s.fit()} />
+            <IconButton label={t('board.zoomIn')} icon={<Plus className="size-5" />} onClick={() => zoomAt(canvasStore, frame, 1.4)} />
+            <IconButton label={t('board.zoomOut')} icon={<Minus className="size-5" />} onClick={() => zoomAt(canvasStore, frame, 1 / 1.4)} />
+            <IconButton label={t('board.fit')} icon={<Maximize className="size-5" />} onClick={() => canvasStore.getState().fit()} />
           </div>
         </div>
         {panels ? (
           isDesktop && (
             <aside className="flex w-[26rem] shrink-0 flex-col border-l border-border bg-surface xl:w-[30rem]">
-              <Tabs tabs={[...panels, { id: PROPS_TAB, label: t('exercises.tabs.properties') }]} active={sideTab} onSelect={setSideTab} />
+              <Tabs
+                tabs={animating ? panels : [...panels, { id: PROPS_TAB, label: t('exercises.tabs.properties') }]}
+                active={animating && sideTab === PROPS_TAB ? panels[0]!.id : sideTab}
+                onSelect={setSideTab}
+              />
               <div role="tabpanel" className="min-h-0 flex-1 overflow-y-auto p-4">
-                {sideTab === PROPS_TAB ? <PropertiesPanel /> : panels.find((p) => p.id === sideTab)?.content}
+                {sideTab === PROPS_TAB && !animating ? <PropertiesPanel /> : (panels.find((p) => p.id === sideTab) ?? panels[0])?.content}
               </div>
             </aside>
           )
         ) : (
-          <aside aria-label={t('board.properties')} className="hidden w-72 shrink-0 overflow-y-auto border-l border-border bg-surface lg:block">
+          <aside aria-label={t('board.properties')} className={cn('hidden w-72 shrink-0 overflow-y-auto border-l border-border bg-surface', !animating && 'lg:block')}>
             <PropertiesPanel />
           </aside>
         )}
@@ -277,7 +301,7 @@ function EditorLayout({ store, title, onTitleChange, legend, legends, legendId, 
       </div>
 
       <div className={cn('shrink-0 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:flex lg:justify-center', mobilePanel && 'hidden')}>
-        <Toolbar onSymbols={() => setPaletteOpen(true)} />
+        {animating ? <AnimationBar anim={anim} /> : <Toolbar onSymbols={() => setPaletteOpen(true)} />}
       </div>
 
       <Dialog open={paletteOpen} onClose={() => setPaletteOpen(false)} title={t('board.symbols')}>

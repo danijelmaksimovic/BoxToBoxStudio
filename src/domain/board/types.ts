@@ -88,8 +88,18 @@ export type StepElement = ElementBase & { kind: 'step'; x: number; y: number; va
 export type BoardElement = SymbolElement | LineElement | ZoneElement | TextElement | StepElement
 export type ElementKind = BoardElement['kind']
 
-/** Phase 6 fills this; kept in the document so the format does not change later. */
-export type BoardAnimation = { id: string; name: string; steps: unknown[] }
+/** Target pose of an element at the end of a step (rotation omitted for step markers). */
+export type StepTransform = { x: number; y: number; rotation?: number }
+
+/** One step: only elements that move are listed; ballCarrier: ball id → player id (null = released). */
+export type AnimationStep = {
+  id: string
+  durationMs: number
+  transforms: Record<string, StepTransform>
+  ballCarrier?: Record<string, string | null>
+}
+
+export type BoardAnimation = { id: string; name: string; steps: AnimationStep[] }
 
 export const BOARD_SCHEMA_VERSION = 1
 

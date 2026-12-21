@@ -1,5 +1,12 @@
 # BOX TO BOX – Changelog
 
+## 2026-12-23 – Phase 6: Animation System (awaiting approval)
+- Animation model in the board document: steps with poses of moved elements and ball possession; timeline with eased interpolation; run arrows follow their player (+ unit tests).
+- Migration `20261223120000_animations.sql`: the database also validates animation steps (1 new DB test).
+- Board editor "Animacija" mode: steps (add, duplicate, reorder, delete, duration), drag players/ball per step, "Lopta kod" / "Lopta ovom igraču", several named animations, undo/redo, autosave.
+- Playback (play/pause, restart, previous/next, speed 0,5×–2×) and full-screen presentation.
+- E2E test for animating the scratch board (desktop, Android, iPhone profiles).
+
 ## 2026-12-22 – Phase 5: Training Planner (approved)
 - Migration `20261222120000_sessions.sql`: `training_sessions`, `session_exercises` (snapshot JSONB with validation, derived symbol ids, 50 items per session), trigger `prepare_session_exercise`, RPCs `reorder_session_items` and `duplicate_training_session`; `legend_symbol_usage` now also counts session items. 5 PGlite DB tests.
 - Session domain (`src/domain/session`): snapshot model, schemas, library-source state, sorting and search (+ unit tests).
