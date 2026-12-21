@@ -6,15 +6,15 @@
 **Rules:** one phase at a time; next phase only after the owner's explicit approval. Communication in Serbian, code/identifiers in English.
 
 ## Current phase
-**Phase 4 – Exercise Library: implemented on branch `phase-4`, waiting for owner review and approval.**
-The owner must apply `supabase/migrations/20261221120000_exercises.sql` in the Supabase SQL Editor before exercises can be used. Phase 5 not started.
+**Phase 4 – Exercise Library: approved by owner 2026-12-21, merged into `main` and pushed.**
+Phase 5 (Training Planner) not started – requires explicit approval.
 
 ## Phases
 - [x] Phase 0 – Architecture, schema, documentation, environment (approved 2026-12-14)
 - [x] Phase 1 – Foundation & UI (approved 2026-12-14)
 - [x] Phase 2 – Custom Legend Builder (approved 2026-12-14)
 - [x] Phase 3 – Tactical Board (approved 2026-12-17)
-- [ ] Phase 4 – Exercise Library (done, awaiting approval)
+- [x] Phase 4 – Exercise Library (approved 2026-12-21)
 - [ ] Phase 5 – Training Planner
 - [ ] Phase 6 – Animation System
 - [ ] Phase 7 – Export & PWA improvements
@@ -77,7 +77,7 @@ The owner must apply `supabase/migrations/20261221120000_exercises.sql` in the S
 
 ## Blockers / owner actions
 - Phase 2 and Phase 3 migrations applied (boards verified 2026-12-21: table exists, anon denied). Cloudflare env variables set, production connects to the database (owner, 2026-12-21).
-- **Apply the Phase 4 migration** (`20261221120000_exercises.sql`) in Supabase SQL Editor, then test exercises and image upload with the real account.
+- Phase 4 migration applied and exercises tested by the owner, including duplicate (2026-12-21). Card menus fixed after owner feedback (menus are now rendered over the page).
 - ~~Supabase project + user + `.env.local`~~ – done 2026-12-14: publishable key, auth healthy, public sign-up disabled, email provider on (verified). Owner logs in with the real account; production on Cloudflare connects to the database (2026-12-21).
 - ~~Cloudflare Pages project connected to the repo~~ – done 2026-12-14, production build from `main` succeeds (owner confirmed). Real-device install check still pending.
 
@@ -93,4 +93,4 @@ The owner must apply `supabase/migrations/20261221120000_exercises.sql` in the S
 - Service worker registers in Playwright Chromium; the Claude in-app browser pane refuses SW registration (pane limitation). Real-device install (iPhone, Android) to be checked after deployment.
 
 ## Next approved task
-None. Phase 5 (Training Planner) starts only after the owner's explicit approval of Phase 4.
+None. Phase 5 (Training Planner) starts only after the owner's explicit approval.

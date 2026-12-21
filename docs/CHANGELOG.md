@@ -1,6 +1,7 @@
 # BOX TO BOX – Changelog
 
-## 2026-12-21 – Phase 4: Exercise Library
+## 2026-12-21 – Phase 4: Exercise Library (approved)
+- Action menus (⋮) are rendered over the page, so cards no longer cut them off (owner feedback).
 - Migration `20261221120000_exercises.sql`: `boards.kind`, `exercise_categories` (11 system categories), `exercises`, `exercise_attachments`, ownership/normalization triggers, RPCs `create_exercise` / `duplicate_exercise` / `delete_exercise`, private Storage bucket `attachments` with owner-folder policies. 6 PGlite DB tests (stub `storage` schema added to the harness).
 - Exercise domain (`src/domain/exercise`): types, zod schema mirroring the DB checks, diacritics-insensitive search, filters, sorting (+ unit tests).
 - Library `/exercises`: search, filters (category, age, players, duration range, equipment), sort, cards with board preview; duplicate and delete.
