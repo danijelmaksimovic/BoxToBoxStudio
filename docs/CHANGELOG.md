@@ -1,6 +1,6 @@
 # BOX TO BOX – Changelog
 
-## 2026-12-21 – Phase 7: Export & PWA improvements (awaiting approval)
+## 2026-12-21 – Phase 7: Export & PWA improvements (approved)
 - PDF export (jsPDF + svg2pdf.js, lazy loaded; Inter embedded): exercise and training session, A4, vector board, page numbers.
 - Print layouts for exercise and session ("Štampaj").
 - Board → PNG (pitch or transparent background).

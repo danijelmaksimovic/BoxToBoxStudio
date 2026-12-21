@@ -6,8 +6,8 @@
 **Rules:** one phase at a time; next phase only after the owner's explicit approval. Communication in Serbian, code/identifiers in English.
 
 ## Current phase
-**Phase 7 – Export & PWA improvements: done on branch `phase-7`, awaiting the owner's approval.** Not merged into `main`, not pushed. No database migration in this phase.
-Phase 8 (Final QA & deployment) starts only after explicit approval.
+**Phase 7 – Export & PWA improvements: approved by owner 2026-12-21, merged into `main` and pushed.** No database migration in this phase.
+Phase 8 (Final QA & deployment) not started – requires explicit approval.
 
 ## Phases
 - [x] Phase 0 – Architecture, schema, documentation, environment (approved 2026-12-14)
@@ -17,7 +17,7 @@ Phase 8 (Final QA & deployment) starts only after explicit approval.
 - [x] Phase 4 – Exercise Library (approved 2026-12-21)
 - [x] Phase 5 – Training Planner (approved 2026-12-22)
 - [x] Phase 6 – Animation System (approved 2026-12-23)
-- [ ] Phase 7 – Export & PWA improvements (done, awaiting approval)
+- [x] Phase 7 – Export & PWA improvements (approved 2026-12-21)
 - [ ] Phase 8 – Final QA & deployment
 
 ## Key decisions (approved 2026-12-14)
@@ -125,4 +125,4 @@ Phase 8 (Final QA & deployment) starts only after explicit approval.
 - Service worker registers in Playwright Chromium; the Claude in-app browser pane refuses SW registration (pane limitation). Real-device install (iPhone, Android) to be checked after deployment.
 
 ## Next approved task
-Owner review of Phase 7 (manual test steps in the phase report). Phase 8 (Final QA & deployment) starts only after the owner's explicit approval.
+None. Phase 8 (Final QA & deployment) starts only after the owner's explicit approval. Real-device checks of export (share sheet, iPhone saving) and offline reading are still open – owner tests on iPhone and Android.
