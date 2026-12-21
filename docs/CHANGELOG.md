@@ -1,6 +1,6 @@
 # BOX TO BOX – Changelog
 
-## 2026-12-23 – Phase 6: Animation System (awaiting approval)
+## 2026-12-23 – Phase 6: Animation System (approved)
 - Animation model in the board document: steps with poses of moved elements and ball possession; timeline with eased interpolation; run arrows follow their player (+ unit tests).
 - Migration `20261223120000_animations.sql`: the database also validates animation steps (1 new DB test).
 - Board editor "Animacija" mode: steps (add, duplicate, reorder, delete, duration), drag players/ball per step, "Lopta kod" / "Lopta ovom igraču", several named animations, undo/redo, autosave.

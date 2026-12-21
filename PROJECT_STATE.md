@@ -6,7 +6,7 @@
 **Rules:** one phase at a time; next phase only after the owner's explicit approval. Communication in Serbian, code/identifiers in English.
 
 ## Current phase
-**Phase 6 – Animation System: implemented on branch `phase-6`, awaiting the owner's approval.**
+**Phase 6 – Animation System: approved by owner 2026-12-23, merged into `main` and pushed.**
 Owner must apply migration `20261223120000_animations.sql` in Supabase. Phase 7 (Export & PWA) not started – requires explicit approval.
 
 ## Phases
@@ -16,7 +16,7 @@ Owner must apply migration `20261223120000_animations.sql` in Supabase. Phase 7 
 - [x] Phase 3 – Tactical Board (approved 2026-12-17)
 - [x] Phase 4 – Exercise Library (approved 2026-12-21)
 - [x] Phase 5 – Training Planner (approved 2026-12-22)
-- [ ] Phase 6 – Animation System (implemented, awaiting approval)
+- [x] Phase 6 – Animation System (approved 2026-12-23)
 - [ ] Phase 7 – Export & PWA improvements
 - [ ] Phase 8 – Final QA & deployment
 
@@ -81,14 +81,14 @@ Owner must apply migration `20261223120000_animations.sql` in Supabase. Phase 7 
 - `/sessions` list, `/sessions/:id` planner, `/sessions/:id/items/:itemId` item editor, add-from-library dialog, "Nova vežba" round trip, refresh/save-to-library, dashboard recent sessions.
 - Tests: 104 Vitest (incl. 6 planner UI tests with mocked API), 32 Playwright e2e.
 
-## Completed in Phase 6 (awaiting approval)
+## Completed in Phase 6
 - Animation domain `src/domain/board/animation.ts` + 5 unit tests; zod validation of steps.
 - Migration `20261223120000_animations.sql` + 1 DB test (valid animation accepted, malformed steps rejected).
 - Animation mode in the board editor, ball possession, playback, full-screen presentation.
 - Tests: 110 Vitest, 35 Playwright e2e (new animation.spec.ts).
 
 ## Blockers / owner actions
-- **Phase 6 migration `20261223120000_animations.sql` must be run in the Supabase SQL Editor**. Without it boards still save; the database just does not re-check animation steps.
+- **Phase 6 migration `20261223120000_animations.sql` must be run in the Supabase SQL Editor** (not verifiable from outside: the function is not exposed to anon). Without it boards still save; the database just does not re-check animation steps.
 - Phase 5 migration `20261222120000_sessions.sql` applied (verified 2026-12-23: `training_sessions` exists, anon denied).
 - Phase 2 and Phase 3 migrations applied (boards verified 2026-12-21: table exists, anon denied). Cloudflare env variables set, production connects to the database (owner, 2026-12-21).
 - Phase 4 migration applied and exercises tested by the owner, including duplicate (2026-12-21). Card menus fixed after owner feedback (menus are now rendered over the page).
@@ -111,4 +111,4 @@ Owner must apply migration `20261223120000_animations.sql` in Supabase. Phase 7 
 - Service worker registers in Playwright Chromium; the Claude in-app browser pane refuses SW registration (pane limitation). Real-device install (iPhone, Android) to be checked after deployment.
 
 ## Next approved task
-None. Phase 6 awaits the owner's approval; Phase 7 (Export & PWA) starts only after explicit approval.
+None. Phase 7 (Export & PWA) starts only after the owner's explicit approval.
